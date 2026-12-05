@@ -28,3 +28,5 @@ Versión 1.6: Laboratorio binario, lectura exacta de sufijos, expansión bit a b
 Versión 1.7: laboratorio 2-ádico, decodificación inversa de paridades y construcción explícita de caminos resistentes aperiódicos sin núcleo natural. Véase PLAN-CIERRE.md.
 
 Versión 1.8: criba ternaria de contraejemplos mínimos, testigos de encuentro de órbitas y combinación de densidades binarias/ternarias. Véase PLAN-CIERRE.md.
+
+Versión 1.9: criba mixta binaria/ternaria en toda la trayectoria, intervalos supervivientes, certificados de encuentro, filtros y exportación. Consultar PLAN-CIERRE.md.
