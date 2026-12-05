@@ -114,5 +114,33 @@ function periodicWord(word,repeats=3){
  const fixed=num%den===0n?num/den:null;
  return {A:p.A,C:num,D,den,num,bits,M,r,fixed,positiveCycle:fixed!==null&&fixed>0n};
 }
-const api={binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function decodeParity(code){
+ if(typeof code!=='string'||!/^1[01]{0,511}$/.test(code))throw Error('Código de 1 a 512 paridades que comienza en 1.');
+ let r=0n,M=1n,A=3n,B=2n,h=1,U=1n;const rows=[{i:0,bit:1,r,M,added:null}];
+ // T^i(2(Mk+r)+1)=A k+B, before matching the parity at i>=1.
+ for(let i=1;i<code.length;i++){
+  const bit=Number(code[i]),b=Number((B%2n+2n)%2n)^bit;
+  r+=BigInt(b)*M;M*=2n;B+=A*BigInt(b);
+  if(bit){U=3n*U+(1n<<BigInt(i));h++}
+  rows.push({i,bit,r,M,added:b});
+  B=bit?(3n*B+1n)/2n:B/2n;A=bit?3n*A:A;
+ }
+ return {r,M,bits:r.toString(2).padStart(code.length-1,'0').slice(code.length===1?1:0),rows,h,U};
+}
+function growthPaths(blocks=12,mode='escape'){
+ if(!Number.isInteger(blocks)||blocks<1||blocks>100||!['escape','alternating','thue','zero','one'].includes(mode))throw Error('Parámetros inválidos.');
+ let word=[],r=0n,rows=[];
+ for(let i=0;i<blocks;i++){
+  const w0=[...word,1,1],w1=[...word,1,2];
+  // Compute the residues using the parity code directly; forwardWord limits length to 100.
+  const code=w=>'1'+w.map(a=>'0'.repeat(a-1)+'1').join('');
+  const f0=decodeParity(code(w0)),f1=decodeParity(code(w1));
+  let b=mode==='escape'?(f0.r===r?1:0):mode==='alternating'?i%2:mode==='thue'?i.toString(2).split('1').length%2===0?1:0:mode==='one'?1:0;
+  const f=b?f1:f0;word=b?w1:w0;
+  rows.push({block:i+1,b,S:code(word).length-1,r:f.r,M:f.M,bits:f.bits,increased:f.r>r});
+  r=f.r;
+ }
+ return {word,rows};
+}
+const api={decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
