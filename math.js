@@ -50,5 +50,22 @@ function exponentWord(exponents){
  const distance=integral?exponents.length-rows.slice(1).filter(r=>r.x===1n).length:null;
  return {numerator,denominator,integral,rows,bad,distance};
 }
-const api={exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function forwardWord(word){
+ if(!Array.isArray(word)||word.length<1||word.length>100||word.some(a=>!Number.isInteger(a)||a<1||a>1000)||word.reduce((s,a)=>s+a,0)>2000)throw Error('Ingresá 1–100 exponentes positivos, suma máxima 2000 y máximo individual 1000.');
+ let S=0,A=1n,C=0n;const prefixes=[];
+ for(const a of word){C=3n*C+(1n<<BigInt(S));A*=3n;S+=a;prefixes.push({S,A,C})}
+ const M=1n<<BigInt(S),Q=2n*M;
+ // Invert odd A modulo Q by Newton iteration, doubling the precision.
+ let inv=1n;for(let b=1;b<=S;b*=2)inv=(inv*(2n-A*inv))&(Q-1n);
+ const xres=((M-C)*inv)&(Q-1n),r=(xres-1n)/2n;
+ const minK=r===0n?1n:0n,xmin=2n*(r+M*minK)+1n;
+ const trace=prefixes.map(p=>{const den=1n<<BigInt(p.S),gap=den-p.A;
+  const firstX=2n*r+1n;
+  let firstK=null;
+  if(gap>0n){const diff=p.C-gap*firstX;firstK=diff<0n?0n:diff/(2n*M*gap)+1n;if(firstK<minK)firstK=minK}
+  return {...p,gap,firstK,universal:firstK===minK,atMin:(p.A*xmin+p.C)/den};
+ });
+ return {S,M,r,minK,trace,universal:trace.some(p=>p.universal),firstCertified:trace.findIndex(p=>p.universal)+1};
+}
+const api={forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
