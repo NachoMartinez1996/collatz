@@ -398,5 +398,49 @@ function adaptiveRewrite(d=12,b=5,cap=12000,rank=1,mode='balanced'){
  if(weight+pendingWeight!==total)throw Error('Partición incompleta');
  return {rules,pending,checked,total,weight,pendingWeight,truncated:head<queue.length,peak};
 }
-const api={verifyRewrite,composeRewrite,adaptiveRewrite,rewriteCertificate,rewriteCatalog,rewriteRun,siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function pullbackWord(word,target){
+ if(!verifyRewrite(target))throw Error('Regla de destino no válida.');
+ const f=forwardWord(word),M=f.M,r=f.r;
+ const trace=[{A:M,B:r,op:'Inicio'},...f.trace.map((p,i)=>({A:p.A*M/(1n<<BigInt(p.S)),B:(p.A*(2n*r+1n)+p.C-(1n<<BigInt(p.S)))/(2n*(1n<<BigInt(p.S))),op:'F',a:word[i]}))];
+ const {A,B}=trace.at(-1),L=target.M,delta=target.r-B;
+ let old=A,g=L,u=1n,v=0n;
+ while(g!==0n){const q=old/g;[old,g]=[g,old-q*g];[u,v]=[v,u-q*v]}
+ g=old;const P=L/g;
+ if(delta%g!==0n)return {compatible:false,reason:'Congruencia incompatible',M,r,A,B,g,P};
+ const c=((u*(delta/g))%P+P)%P,MM=M*P,rr=M*c+r,kmin=rr===0n?1n:0n,AA=A*P,BB=A*c+B;
+ const tA=AA/L,tB=(BB-target.r)/L;
+ const path=[...trace.map(p=>({...p,A:p.A*P,B:p.A*c+p.B})),...target.trace.slice(1).map(p=>({...p,A:p.A*tA,B:p.A*tB+p.B}))];
+ const last=path.at(-1),cert={M:MM,r:rr,kmin,A:last.A,B:last.B,trace:path};
+ const valid=tA*kmin+tB>=target.kmin&&verifyRewrite(cert);
+ return {compatible:true,M,r,A,B,g,P,c,cert:valid?cert:null,candidate:cert,reason:valid?'Descenso uniforme certificado':'La congruencia existe, pero no se certifica descenso uniforme'};
+}
+function reuseCatalog(d,b,extraD=2,extraB=1,depth=5){
+ if(!Number.isInteger(d)||d<1||d>9||!Number.isInteger(b)||b<0||b>4||!Number.isInteger(extraD)||extraD<0||extraD>3||!Number.isInteger(extraB)||extraB<0||extraB>2||!Number.isInteger(depth)||depth<1||depth>6)throw Error('Parámetros fuera de límites.');
+ const base=adaptiveRewrite(d,b,30000,1,'balanced'),factor=2**extraD*3**extraB;
+ if(base.truncated||base.pending.length*factor>15000)throw Error('Demasiadas clases pendientes subdivididas; reducí los límites.');
+ const total=base.total*BigInt(factor),idx=new Map();for(const w of base.rules){if(!idx.has(w.M))idx.set(w.M,new Map());idx.get(w.M).set(w.r,w)}
+ const reused=[],pending=[];let weight=base.weight*BigInt(factor),directWeight=weight,overlap=0n,extra=0n,examined=0;
+ for(const p of base.pending)for(let c=0;c<factor;c++){
+  const M=p.M*BigInt(factor),r=p.r+p.M*BigInt(c),kmin=r===0n?1n:0n,unit=total/M;examined++;
+  const queue=[{A:M,B:r,trace:[{A:M,B:r,op:'Inicio'}]}],seen=new Set([M+':'+r]);let found=null;
+  for(let j=0;j<queue.length&&!found;j++){
+   const {A,B,trace}=queue[j];
+   if(trace.length>1)for(const [L,map] of idx){
+    if(A%L!==0n)continue;const v=map.get(B%L);if(!v)continue;const u=A/L,t=(B-v.r)/L;if(u*kmin+t<v.kmin)continue;
+    const path=[...trace,...v.trace.slice(1).map(z=>({...z,A:z.A*u,B:z.A*t+z.B}))],z=path.at(-1);
+    if(z.A<=M&&z.A*kmin+z.B<M*kmin+r){const w={M,r,kmin,A:z.A,B:z.B,trace:path,prefix:trace.length-1,source:{M:v.M,r:v.r}};
+     if(!verifyRewrite(w))throw Error('Composición rechazada');found=w;break}
+   }
+   if(found||trace.length-1>=depth)continue;
+   const push=(a,bb,op,other={})=>{const key=a+':'+bb;if(!seen.has(key)){seen.add(key);queue.push({A:a,B:bb,trace:[...trace,{A:a,B:bb,op,...other}]})}};
+   if(A%4n===0n&&B%4n===2n)push(A/4n,(B-2n)/4n,'S');
+   const s=v2(3n*B+2n).a;if(s<v2(A).a){const D=2n**BigInt(s+1);push(3n*A/D,(3n*B+2n-D/2n)/D,'F',{a:s+1})}
+   if(A%3n===0n&&B%3n!==1n){let a=(B%3n===0n?4n:2n)*A/3n,bb=B%3n===0n?4n*B/3n:(2n*B-1n)/3n;for(let h=0;h<=1;h++,a*=4n,bb=4n*bb+2n)push(a,bb,'G',{h})}
+  }
+  const direct=rewriteCertificate(M,r,20,8,1);if(direct){if(!verifyRewrite(direct))throw Error('Certificado directo rechazado');directWeight+=unit}
+  if(found){reused.push({...found,direct:!!direct});weight+=unit;if(direct)overlap+=unit;else extra+=unit}else pending.push({M,r,direct:!!direct});
+ }
+ return {base,total,weight,directWeight,overlap,extra,examined,reused,pending};
+}
+const api={pullbackWord,reuseCatalog,verifyRewrite,composeRewrite,adaptiveRewrite,rewriteCertificate,rewriteCatalog,rewriteRun,siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
