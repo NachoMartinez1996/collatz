@@ -18,3 +18,7 @@ let wordTests=0;function checkTail(tail,depth){const f=C.exponentFamily(tail);fo
 
 // Cada palabra directa define exactamente una clase de núcleos; verificar fórmula y umbral.
 let forwardTests=0;function checkForward(w,depth){if(w.length){const f=C.forwardWord(w);for(const k of [0n,1n,7n]){const initial=f.r+f.M*k;let n=initial;for(let i=0;i<w.length;i++){const t=C.step(n),p=f.trace[i];assert.equal(t.divisions,w[i]);n=t.next;assert.equal(p.A*(2n*initial+1n)+p.C,(2n*n+1n)*(1n<<BigInt(p.S)));if(k>=f.minK)assert.equal(n<initial,p.firstK!==null&&k>=p.firstK)}}forwardTests++}if(depth>0)for(let a=1;a<=5;a++)checkForward([...w,a],depth-1)}checkForward([],5);console.log('OK: '+forwardTests+' palabras directas y umbrales de descenso.');
+
+// Partición exacta de núcleos que no descienden en los primeros j pasos.
+for(const min of [1n,100n,10000n])for(const j of [1,2,3,5,8,10]){const t=C.resistantTree(j,min);assert.equal(t.completed,j);for(let n=min;n<min+1000n;n++){let v=n,ok=true;for(let i=0;i<j;i++){v=reference(v);if(v<n){ok=false;break}}const hits=t.rows.filter(r=>n%r.M===r.r&&(n-r.r)/r.M>=r.lo&&(r.hi===null||(n-r.r)/r.M<=r.hi)).length;assert.equal(hits,Number(ok))}}
+assert(C.resistantTree(16,1n,10).truncated);console.log('OK: 18000 comprobaciones de familias resistentes.');
