@@ -22,3 +22,8 @@ let forwardTests=0;function checkForward(w,depth){if(w.length){const f=C.forward
 // Partición exacta de núcleos que no descienden en los primeros j pasos.
 for(const min of [1n,100n,10000n])for(const j of [1,2,3,5,8,10]){const t=C.resistantTree(j,min);assert.equal(t.completed,j);for(let n=min;n<min+1000n;n++){let v=n,ok=true;for(let i=0;i<j;i++){v=reference(v);if(v<n){ok=false;break}}const hits=t.rows.filter(r=>n%r.M===r.r&&(n-r.r)/r.M>=r.lo&&(r.hi===null||(n-r.r)/r.M<=r.hi)).length;assert.equal(hits,Number(ok))}}
 assert(C.resistantTree(16,1n,10).truncated);console.log('OK: 18000 comprobaciones de familias resistentes.');
+
+let suffixChecks=0;
+for(let d=1;d<=10;d++){const seen=new Set();for(let r=0;r<2**d;r++){const f=C.binarySuffix(r.toString(2).padStart(d,'0'));assert(!seen.has(f.parity));seen.add(f.parity);for(const k of [0n,1n,5n]){let x=2n*(f.M*k+f.r)+1n;for(const row of f.rows){assert.equal(x,row.A*k+row.B);assert.equal(x%2n===1n,row.odd);x=x%2n?(3n*x+1n)/2n:x/2n}assert.equal(x,f.A*k+f.B);let n=f.M*k+f.r;for(const a of f.word){const z=C.step(n);assert.equal(z.divisions,a);n=z.next}assert(C.step(n).divisions>=f.nextAtLeast);suffixChecks++}for(const b of [0,1]){const g=C.binarySuffix(String(b)+r.toString(2).padStart(d,'0'));assert.equal(g.parity,f.parity+String(b?f.child1:f.child0))}}}
+for(const w of [[1],[2],[1,2],[1,1,3],[2,1,2],[3,2,1]])for(let h=1;h<=5;h++){const p=C.periodicWord(w,h),f=C.forwardWord(Array.from({length:h},()=>w).flat());assert.equal(p.r,f.r);assert.equal(p.M,f.M);if(p.positiveCycle){let n=(p.fixed-1n)/2n;for(const a of w){const z=C.step(n);assert.equal(z.divisions,a);n=z.next}assert.equal(n,(p.fixed-1n)/2n)}}
+console.log('OK: '+suffixChecks+' sufijos y 30 palabras periódicas.');
