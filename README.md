@@ -32,3 +32,5 @@ Versión 1.8: criba ternaria de contraejemplos mínimos, testigos de encuentro d
 Versión 1.9: criba mixta binaria/ternaria en toda la trayectoria, intervalos supervivientes, certificados de encuentro, filtros y exportación. Consultar PLAN-CIERRE.md.
 
 Versión 2.0: cinco áreas de investigación, navegación contextual, inicialización bajo demanda y búsqueda inversa ramificada con poda exacta y certificados simbólicos. Las quince vistas se conservan. Consultar PLAN-CIERRE.md.
+
+Versión 2.1: cociente exacto de hermanos, comparación de clases de órbitas y reducciones locales en Explorar → Órbitas. Sin agregar pestañas. Véase PLAN-CIERRE.md.
