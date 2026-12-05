@@ -1,0 +1,3 @@
+# Formalización inicial
+
+Proyecto Lean 4 sin dependencias externas de Mathlib. Versión fijada para reproducibilidad: v4.19.0, no se presenta como la última versión. Ejecutar `cd lean` y `lake build` con Elan instalado. El archivo contiene los primeros enunciados y pruebas propuestas sin `sorry` ni `admit`: equivalencia por caminos, inducción fuerte condicional, traslación 256k+241 → 256k+234 y criterio de descenso afín. El teorema de convergencia es abstracto y condicional; todavía falta vincular formalmente NucleusStep con la función acelerada y formalizar el verificador JS. No se afirma compilación satisfactoria hasta obtener un resultado real de Lean.
