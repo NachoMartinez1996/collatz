@@ -26,3 +26,5 @@ Versión 1.5: árbol exacto de resistencia, cota de divisiones por dos, interval
 Versión 1.6: Laboratorio binario, lectura exacta de sufijos, expansión bit a bit y palabras periódicas. Consultar PLAN-CIERRE.md.
 
 Versión 1.7: laboratorio 2-ádico, decodificación inversa de paridades y construcción explícita de caminos resistentes aperiódicos sin núcleo natural. Véase PLAN-CIERRE.md.
+
+Versión 1.8: criba ternaria de contraejemplos mínimos, testigos de encuentro de órbitas y combinación de densidades binarias/ternarias. Véase PLAN-CIERRE.md.
