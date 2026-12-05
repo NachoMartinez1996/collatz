@@ -442,5 +442,36 @@ function reuseCatalog(d,b,extraD=2,extraB=1,depth=5){
  }
  return {base,total,weight,directWeight,overlap,extra,examined,reused,pending};
 }
-const api={pullbackWord,reuseCatalog,verifyRewrite,composeRewrite,adaptiveRewrite,rewriteCertificate,rewriteCatalog,rewriteRun,siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function affineCost(M,r,A,B){
+ if(M<=0n||A<=0n)throw Error('Coeficientes positivos requeridos.');
+ const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){[a,b]=[b,a%b]}return a};
+ const g=gcd(A,M),c=M*B-A*r,h=gcd(c,M);
+ return {slopeNum:A/g,slopeDen:M/g,offsetNum:c/h,offsetDen:M/h,kind:A<M?'contractiva':A>M?'expansiva':c<0n?'traslación descendente':c>0n?'traslación ascendente':'identidad'};
+}
+function translationRule(from,to){
+ const a=forwardWord(from),b=forwardWord(to),p=a.trace.at(-1),q=b.trace.at(-1),M=a.M,r=a.r,kmin=r===0n?1n:0n;
+ if(from.length!==to.length||a.S!==b.S)return {ok:false,reason:'Las palabras deben tener la misma longitud y suma.'};
+ const divisor=2n*p.A,diff=q.C-p.C;
+ if(diff<=0n||diff%divisor!==0n)return {ok:false,reason:'La diferencia de constantes no da una traslación entera positiva.',diff,divisor};
+ const distance=diff/divisor,threshold=distance<=r?0n:(distance-r+M-1n)/M,firstK=threshold>kmin?threshold:kmin;
+ const out={ok:true,M,r,distance,firstK,kmin,from,to,cert:null,reason:'Traslación válida desde el parámetro indicado.'};
+ if(firstK!==kmin)return out;
+ const trace=[{A:M,B:r,op:'Inicio'},...a.trace.map((v,i)=>{const D=2n**BigInt(v.S);return {A:v.A*M/D,B:(v.A*(2n*r+1n)+v.C-D)/(2n*D),op:'F',a:from[i]}})];
+ const other=[{A:M,B:r-distance},...b.trace.map(v=>{const D=2n**BigInt(v.S);return {A:v.A*M/D,B:(v.A*(2n*(r-distance)+1n)+v.C-D)/(2n*D)}})];
+ const last=trace.at(-1),end=other.at(-1);
+ if(last.A!==end.A||last.B!==end.B)throw Error('Destino afín distinto.');
+ for(let i=to.length-1;i>=0;i--){const m=trace.at(-1),res=(m.B%3n+3n)%3n,least=res===0n?2:1,h=(to[i]-least)/2;if(res===1n||!Number.isInteger(h)||h<0)throw Error('Predecesor incompatible.');trace.push({...other[i],op:'G',h})}
+ const cert={M,r,kmin,A:M,B:r-distance,trace};
+ if(!verifyRewrite(cert))throw Error('Certificado de traslación rechazado.');
+ out.cert=cert;return out;
+}
+function translationSearch(j,S,cap=5000){
+ if(!Number.isInteger(j)||j<2||j>8||!Number.isInteger(S)||S<j||S>22||!Number.isInteger(cap)||cap<1||cap>5000)throw Error('Límites: longitud 2–8, suma hasta 22, máximo 5000 palabras.');
+ const words=[],groups=new Map(),D=2n*3n**BigInt(j);
+ function walk(w,remaining,left){if(left===1){if(words.length>=cap)throw Error('Demasiadas palabras; reducí la longitud o suma.');const word=[...w,remaining],f=forwardWord(word),C=f.trace.at(-1).C,obj={word,C,r:f.r,M:f.M};words.push(obj);const key=C%D;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(obj);return}for(let a=1;a<=remaining-left+1;a++)walk([...w,a],remaining-a,left-1)}
+ walk([],S,j);const rules=[];
+ for(const group of groups.values()){group.sort((a,b)=>a.C>b.C?-1:a.C<b.C?1:0);for(const w of group){const min=w.r===0n?w.M:w.r;const target=group.find(v=>v.C>w.C&&(v.C-w.C)/D<=min);if(target){const z=translationRule(w.word,target.word);if(!z.cert)throw Error('Falta certificado');rules.push(z)}}}
+ return {words:words.length,groups:groups.size,M:2n**BigInt(S),rules};
+}
+const api={affineCost,translationRule,translationSearch,pullbackWord,reuseCatalog,verifyRewrite,composeRewrite,adaptiveRewrite,rewriteCertificate,rewriteCatalog,rewriteRun,siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
