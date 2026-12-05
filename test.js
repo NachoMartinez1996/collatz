@@ -1,0 +1,10 @@
+'use strict';const assert=require('node:assert/strict'),C=require('./math.js');
+function reference(n){let x=2n*n+1n;x=3n*x+1n;while(x%2n===0n)x/=2n;return (x-1n)/2n}
+for(let n=0n;n<100000n;n++){const t=C.step(n).next;assert.equal(t,reference(n));if(n%2n===1n)assert(t>n);else if(n>0n)assert(4n*t<=3n*n)}
+assert.deepEqual(C.orbit(7n).rows.map(x=>x.n),[7n,11n,17n,26n,2n,0n]);assert.equal(C.orbit(0n).status,'cero');assert.equal(C.orbit(7n,1).status,'límite');assert.deepEqual(C.blocks(C.orbit(7n).rows).map(x=>x.values.length-1),[3,2]);
+for(let d=1;d<=12;d++){const M=2**d,cs=C.scan(d);for(const c of cs){if(!c.ok)continue;for(const k of [Number(c.kmin),Number(c.kmin)+1,1000]){let x=BigInt(2*(M*k+c.r)+1),x0=x;for(let t=1;t<=c.steps;t++)x=x%2n?(3n*x+1n)/2n:x/2n;assert(x<x0);assert.equal(x,c.A*BigInt(k)+c.B)}}}
+assert.equal(C.scan(3).filter(c=>c.ok).length,5);assert.deepEqual(C.scan(4).filter(c=>!c.ok).map(c=>c.r),[3,7,13,15]);console.log('OK: 100.000 núcleos, órbitas y certificados modulares hasta 4096 clases.');
+for(let m=0n;m<1000n;m++){const ps=C.predecessors(m,20);assert.equal(ps.length,m%3n===1n?0:20);for(const p of ps)assert.equal(C.step(p.n).next,m);for(let i=1;i<ps.length;i++)assert.equal(ps[i].n,4n*ps[i-1].n+2n)}
+assert.deepEqual(C.predecessors(0n,5).map(p=>p.n),[0n,2n,10n,42n,170n]);for(let n=1n;n<10000n;n++){const {a,end}=C.exactDecrease(n);let m=n;for(let i=0;i<a;i++){assert.equal(4n*C.step(m).next,3n*m);m=C.step(m).next}assert.equal(m,end);assert.notEqual(4n*C.step(m).next,3n*m)}
+for(let d=1;d<=12;d++){const t=C.refine(0,0n,d);assert.equal(t.covered,BigInt(C.scan(d).filter(c=>c.ok).length));assert.equal(t.leaves.reduce((s,l)=>s+(1n<<BigInt(d-l.d)),0n),t.total)}
+const t=C.refine(0,0n,18);console.log('Árbol d=18:',t.nodes.length,t.covered.toString(),t.total.toString(),t.truncated);const inv=C.inverseTree(0n,5,4);for(const r of inv.rows.slice(1))assert.equal(C.step(r.n).next,r.parent);console.log('OK: mapa inverso, bloques de descenso exacto y refinamiento adaptativo.');

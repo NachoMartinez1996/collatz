@@ -1,2 +1,16 @@
-# collatz
-Un laboratorio muy especial
+# CollatzLab
+
+Laboratorio web en español para investigar Collatz desde los núcleos y posiciones de los impares.
+
+## Uso local
+Descomprimir y abrir `index.html` en un navegador moderno. Para probar la PWA y el service worker, ejecutar `python -m http.server 8000` desde esta carpeta y abrir `http://localhost:8000`. No requiere npm ni dependencias externas.
+
+## Publicación
+Crear un repositorio independiente, subir todos los archivos a su raíz y en Settings → Pages elegir Deploy from a branch → main → /(root). Abrir la URL de Pages en HTTPS y esperar a que la app indique disponibilidad offline. Se puede instalar desde el menú del navegador si este lo permite.
+
+## Pruebas
+`node test.js` (Node.js moderno). Cuaderno guardado en localStorage; exportar JSON antes de borrar datos del sitio o cambiar de dispositivo. La versión local y la alojada tienen almacenamientos separados.
+
+Consultar [PLAN-CIERRE.md](PLAN-CIERRE.md) para las fórmulas, el estado de los resultados y la hoja de ruta. No es una demostración de la conjetura.
+
+Versión 1.1: explorador inverso (incluye un árbol finito), refinamiento adaptativo de clases modulares y bloques de reducciones exactas del 25%. Se conserva el cuaderno local de la versión 1.0 en el mismo origen. La versión autónoma HTML tiene almacenamiento separado según el navegador; exportar/importar JSON para migrar.

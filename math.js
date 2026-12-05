@@ -1,0 +1,20 @@
+/* CollatzLab · exact arithmetic; no external dependencies. */
+(function(root){
+'use strict';
+const v2=x=>{if(x<=0n)throw Error('Se requiere un entero positivo.');let a=0;while(x%2n===0n){x/=2n;a++}return {a,q:x}};
+function step(n){if(n<0n)throw Error('Núcleo negativo');const {a,q}=v2(3n*n+2n);return {next:(q-1n)/2n,s:a,divisions:a+1}}
+function orbit(n,limit=1000){const rows=[],seen=new Set();let status='límite';for(let i=0;i<=limit;i++){const t=step(n);rows.push({n,x:2n*n+1n,p:n+1n,...t});if(n===0n){status='cero';break}if(seen.has(n)){status='repetición';break}seen.add(n);if(i===limit)break;n=t.next}return {rows,status}}
+function blocks(rows){const out=[];for(let i=1;i<rows.length;i++){const type=rows[i].n>rows[i-1].n?'Aumento':rows[i].n<rows[i-1].n?'Disminución':'Igual';let b=out.at(-1);if(!b||b.type!==type){b={type,values:[rows[i-1].n]};out.push(b)}b.values.push(rows[i].n)}return out}
+// On the original integers use the shortcut T: odd -> (3x+1)/2, even -> x/2.
+// A class of nuclei n = 2^d k+r maps to x = 2^(d+1) k+2r+1.
+// A and B are exact, and parity is uniform iff A is even.
+function certificate(d,r,limit=200){const m=1n<<BigInt(d),R=BigInt(r);if(R<0n||R>=m)throw Error('Residuo fuera de rango');const A0=2n*m,B0=2n*R+1n,kmin=R===0n?1n:0n;let A=A0,B=B0;const trace=[{A,B,rule:'Inicio'}];for(let t=1;t<=limit;t++){if(A%2n!==0n)return {ok:false,reason:'Paridad no uniforme; subdividir',trace,kmin};const odd=B%2n===1n;A=(odd?3n*A:A)/2n;B=(odd?3n*B+1n:B)/2n;trace.push({A,B,rule:odd?'(3x+1)/2':'x/2'});if(A<=A0&&(A-A0)*kmin+B-B0<0n)return {ok:true,trace,kmin,steps:t,A,B}}return {ok:false,reason:'Límite de pasos',trace,kmin}}
+function scan(d){return Array.from({length:2**d},(_,r)=>({r,...certificate(d,r)}))}
+// All preimages of m: (2^s(2m+1)-2)/3, with s in one parity class.
+function predecessors(m,count=12,offset=0){if(m<0n)throw Error('Núcleo negativo');const q=2n*m+1n;if(q%3n===0n)return [];const first=q%3n===1n?1:0;return Array.from({length:count},(_,i)=>{const s=first+2*(i+offset);return {s,n:((1n<<BigInt(s))*q-2n)/3n}})}
+function inverseTree(m,depth=3,branch=4,cap=2000){const rows=[{n:m,depth:0,parent:null,s:null}],seen=new Set([m]);let truncated=false;for(let i=0;i<rows.length;i++){const r=rows[i];if(r.depth>=depth)continue;for(const p of predecessors(r.n,branch)){if(seen.has(p.n))continue;if(rows.length>=cap){truncated=true;return {rows,truncated}}seen.add(p.n);rows.push({n:p.n,depth:r.depth+1,parent:r.n,s:p.s})}}return {rows,truncated}}
+// Refine only unresolved residue classes; retained leaves partition the selected class.
+function refine(d,r,maxDepth,cap=20000){r=BigInt(r);if(d<0||maxDepth<d||maxDepth>24)throw Error('Profundidad inválida');const queue=[{d,r}],leaves=[],nodes=[];let covered=0n;const unit=l=>1n<<BigInt(maxDepth-l.d);for(let i=0;i<queue.length;i++){const item=queue[i],c=certificate(item.d,item.r),node={...item,...c};nodes.push(node);if(c.ok){leaves.push(node);covered+=unit(node)}else if(item.d<maxDepth&&queue.length+2<=cap){queue.push({d:item.d+1,r:item.r},{d:item.d+1,r:item.r+(1n<<BigInt(item.d))})}else{leaves.push(node)}}const total=1n<<BigInt(maxDepth-d);return {nodes,leaves,covered,total,truncated:leaves.some(l=>!l.ok&&l.d<maxDepth)}}
+function exactDecrease(n){if(n===0n)return {a:0,q:0n,end:0n};const a=Math.floor(v2(n).a/2),q=n/(4n**BigInt(a));return {a,q,end:3n**BigInt(a)*q}}
+const api={v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+})(globalThis);
