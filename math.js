@@ -143,5 +143,41 @@ function growthPaths(blocks=12,mode='escape'){
  }
  return {word,rows};
 }
-const api={decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function leastPredecessor(m){
+ if(m<0n)throw Error('Núcleo negativo.');
+ const r=m%3n;if(r===1n)return null;
+ return r===0n?4n*m/3n:(2n*m-1n)/3n;
+}
+function inverseCertificate(d,r){
+ if(!Number.isInteger(d)||d<1||d>8)throw Error('Exponente ternario entre 1 y 8.');
+ const M=3n**BigInt(d);r=BigInt(r);if(r<0n||r>=M)throw Error('Residuo fuera del módulo.');
+ const kmin=r===0n?1n:0n;
+ let A=M,B=r;const trace=[{A,B,rule:'Inicio'}];
+ for(let j=1;j<=d;j++){
+  if(A%3n!==0n)throw Error('Clase no uniforme.');
+  const c=B%3n;if(c===1n)return {r,M,kmin,trace,ok:false,reason:'Sin predecesores'};
+  A=(c===0n?4n*A:2n*A)/3n;B=(c===0n?4n*B:2n*B-1n)/3n;
+  trace.push({A,B,rule:c===0n?'4m/3':'(2m−1)/3'});
+  if(A<=M&&(A-M)*kmin+B-r<0n)return {r,M,kmin,trace,ok:true,steps:j};
+ }
+ return {r,M,kmin,trace,ok:false,reason:'Más dígitos necesarios o sin descenso certificado'};
+}
+function minimumWitness(n,forwardLimit=100,backLimit=30){
+ if(typeof n!=='bigint'||n<1n||!Number.isInteger(forwardLimit)||forwardLimit<0||forwardLimit>1000||!Number.isInteger(backLimit)||backLimit<1||backLimit>100)throw Error('Límites inválidos o núcleo no positivo.');
+ const forward=[n],seen=new Set([n]);let m=n;
+ for(let i=0;i<=forwardLimit;i++){
+  if(m<n)return {ok:true,kind:'directo',forward,backward:[m],smaller:m};
+  let v=m,backward=[v],backSeen=new Set([v]);
+  for(let j=0;j<backLimit;j++){
+   const p=leastPredecessor(v);if(p===null||backSeen.has(p))break;
+   backward.push(p);if(p<n)return {ok:true,kind:'inverso',forward,backward,smaller:p};
+   backSeen.add(p);v=p;
+  }
+  if(i===forwardLimit)break;
+  const p=step(m).next;if(seen.has(p))break;
+  forward.push(p);seen.add(p);m=p;
+ }
+ return {ok:false,forward,backward:[],smaller:null};
+}
+const api={leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
