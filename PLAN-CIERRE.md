@@ -100,3 +100,17 @@ Implementación: forwardWord, inversión modular exacta por Newton, certificado 
 
 ### Antecedente bibliográfico del argumento de densidad
 El resultado de densidad natural uno para el tiempo de descenso finito es clásico (R. Terras, «A stopping time problem on the positive integers», Acta Arithmetica 30, 1976, pp. 241–252). Véase también la exposición de Jeffrey C. Lagarias: https://www.cecm.sfu.ca/organics/papers/lagarias/paper/htmlo/node4-an.shtml . Nuestra derivación en coordenadas de núcleo y palabras de exponentes recupera ese resultado, no pretende ser una demostración novedosa de Collatz.
+
+## Versión 1.5 · resistencia y cotas necesarias
+
+Definición: H_j={n>0: F^i(n)≥n para 1≤i≤j}. H_(j+1)⊆H_j. Collatz equivale a intersección vacía de todos H_j por el argumento de descenso y mínimo contraejemplo.
+
+**Cota de resistencia.** Sea x_i=2F^i(n)+1, a_i≥1 el número total de divisiones por dos entre impares y S_j=sum(a_1..a_j). Multiplicando 2^a_(i+1)=(x_i/x_(i+1))(3+1/x_i) se obtiene 2^S_j=(x_0/x_j)·producto(3+1/x_i), i=0..j−1. Si n∈H_j y n≥N≥1, cada x_i≥x_0≥X=2N+1 y x_0/x_j≤1. Por tanto 2^S_j X^j≤(3X+1)^j. Esta cota entera exacta se aplica a cada prefijo, y el promedio S_j/j≤log₂(3+1/x_0). Es necesaria, no suficiente.
+
+**Enumeración exhaustiva finita para cada profundidad completa.** Para una palabra de longitud j, forwardWord determina n=Mk+r y, en cada prefijo, el menor k que produce descenso cuando existe. Resistencia exige k≥max(0,ceil((N−r)/M)) y k menor que cada umbral de descenso. Su intersección es un intervalo entero, posiblemente vacío o ilimitado. Las clases de palabras de igual longitud son disjuntas. Partiendo de la palabra vacía, extender cada superviviente con todos a≥1 tales que S_anterior+a cumpla la cota entera del nuevo nivel. Eliminar intervalos vacíos. Inductivamente esto conserva todos y solo los núcleos resistentes de ese nivel: ninguna extensión de una palabra ya descartada puede volver a ser resistente. Densidad natural exacta de cada intervalo infinito: 1/M; de uno finito: 0. La suma finita da la densidad total. Al alcanzar el límite de cómputo, descartar el nivel incompleto y conservar el último nivel completo.
+
+Resultados N=1 (j; familias; densidad): 1;1;1/2. 2;2;3/8. 3;3;4/16. 4;7;13/64. 5;12;19/128. 6;30;64/512. 7;85;226/2048. 8;173;367/4096. 9;476;1295/16384. 10;961;2114/32768. 11;2652;7495/131072. 12;8045;27328/524288. Todos los intervalos supervivientes en esos doce niveles son infinitos. No se ha demostrado que esto ocurra para toda profundidad. El nivel 13 queda incompleto bajo el límite de 20.000 palabras examinadas. Estas densidades difieren en significado de la clasificación anterior con módulo fijo.
+
+**Primera superación del umbral multiplicativo.** Si j es el primer índice con 2^S_j>3^j, entonces 2^S_i≤3^i para 0≤i<j. De C_j=sum_{i=0}^{j−1}3^(j−1−i)2^S_i se deduce C_j≤j·3^(j−1). Si además n∈H_j, x_0≤C_j/(2^S_j−3^j)≤j·3^(j−1)/(2^S_j−3^j). En particular, para x_0>j·3^(j−1), una primera superación de 3^j fuerza descenso. No prueba que tal superación ocurra en toda órbita.
+
+Implementación: resistantTree y módulo Resistencia, 1–16 transiciones, máximo 20.000 palabras, N configurable, tabla exacta y exportación. Comprobación independiente de 18.000 casos: 1000 núcleos consecutivos a partir de N=1,100,10000 para j=1,2,3,5,8,10, comparando pertenencia única a familias con iteración directa. Pruebas añadidas a test.js; pendiente ejecución íntegra, verificación real del navegador/PWA y Lean. Se conserva localStorage y módulos previos. No se afirma novedad bibliográfica.
