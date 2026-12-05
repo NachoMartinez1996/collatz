@@ -74,3 +74,21 @@ for(const [d,b] of [[4,1],[6,2],[8,3]]){
  for(let n=1n;n<=500n;n++){const w=C.rewriteRun(n,cat);for(let i=1;i<w.rows.length;i++)assert(w.rows[i].n<w.rows[i-1].n);if(w.status==='cero')assert.equal(w.rows.at(-1).n,0n)}
 }
 console.log('OK: '+rewriteChecks+' certificados de reescritura muestreados.');
+
+let adaptiveChecks=0;
+for(const mode of ['balanced','binary','ternary']){
+ const cat=C.adaptiveRewrite(8,3,3000,1,mode);assert.equal(cat.weight+cat.pendingWeight,cat.total);
+ const coverage=new Uint8Array(Number(cat.total));
+ for(const w of cat.rules){assert(C.verifyRewrite(w));const bad={...w,B:w.B+1n};assert(!C.verifyRewrite(bad));for(let r=Number(w.r);r<coverage.length;r+=Number(w.M))coverage[r]++;adaptiveChecks++}
+ for(const p of cat.pending)for(let r=Number(p.r);r<coverage.length;r+=Number(p.M))coverage[r]++;
+ assert(coverage.every(v=>v===1));
+}
+const acat=C.adaptiveRewrite(8,3,3000);
+let compositions=0;
+for(const w of acat.rules){for(const v of acat.rules){const c=C.composeRewrite(w,v);if(c){assert(C.verifyRewrite(c));compositions++;break}}}
+assert(compositions>0);
+const exact=C.composeRewrite(C.rewriteCertificate(3456n,495n),C.rewriteCertificate(12n,11n));
+assert(exact);assert.equal(exact.A,1728n);assert.equal(exact.B,247n);
+assert.equal(acat.weight,6477n);
+const truncated=C.adaptiveRewrite(12,5,50);assert(truncated.truncated);assert.equal(truncated.weight+truncated.pendingWeight,truncated.total);
+console.log('OK: '+adaptiveChecks+' certificados adaptativos verificados simbólicamente, particiones exactas y '+compositions+' composiciones.');
