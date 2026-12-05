@@ -73,3 +73,22 @@ function runDirect(){const w=parseExponents($('directValue').value),f=C.forwardW
 form('directForm','directOut',runDirect);
 for(const w of ['1','2','1,2','1,1,2','1,1,3','1,2,2','2,1,2']){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=w;b.onclick=()=>{$('directValue').value=w;runDirect()};$('directPresets').append(b)}
 runDirect();
+
+let resistData=null,resistPage=0;
+function runResistance(){
+ const n=natural($('resistMin').value),depth=integer($('resistDepth').value,1,16);
+ resistData=C.resistantTree(depth,n);resistPage=0;
+ const {levels,visited,completed,truncated}=resistData,last=levels.at(-1);
+ $('resistStats').innerHTML=metrics(['Nivel completo',completed],['Palabras examinadas',visited],['Familias resistentes',last?.families??'—'],['Densidad',last?(Number(last.weight)*100/Number(last.denominator)).toLocaleString('es-AR',{maximumFractionDigits:6})+' %':'—'])+(truncated?'<p class="hint">Límite alcanzado: se descarta el nivel incompleto y se conserva el anterior.</p>':'');
+ $('resistLevels').innerHTML=table(['Transiciones','Máximo S','Familias','Infinitas','Núcleos en familias finitas','Densidad exacta','Porcentaje'],levels.map(l=>[l.j,l.bound,l.families,l.infinite,l.finiteCount,l.weight+'/'+l.denominator,(Number(l.weight)*100/Number(l.denominator)).toLocaleString('es-AR',{maximumFractionDigits:6})+' %']));
+ renderResistance();
+}
+function renderResistance(){
+ if(!resistData)return;
+ const prefix=$('resistSearch').value.trim().replace(/\s+/g,'').replace(/;+/g,',');
+ const rows=resistData.rows.filter(r=>!prefix||r.word.join(',')===prefix||r.word.join(',').startsWith(prefix+','));
+ resistPage=Math.max(0,Math.min(resistPage,Math.ceil(rows.length/100)-1));
+ $('resistPrev').disabled=resistPage===0;$('resistNext').disabled=(resistPage+1)*100>=rows.length;
+ $('resistRows').innerHTML='<p class="hint">'+rows.length+' familias · página '+(resistPage+1)+' de '+Math.max(1,Math.ceil(rows.length/100))+'</p>'+table(['Palabra','Módulo M','Residuo r','k mínimo','k máximo','Primer núcleo'],rows.slice(resistPage*100,resistPage*100+100).map(r=>[r.word.join(','),r.M,r.r,r.lo,r.hi??'Sin límite',r.M*r.lo+r.r]));
+}
+form('resistForm','resistStats',runResistance);$('resistSearch').oninput=()=>{resistPage=0;renderResistance()};$('resistPrev').onclick=()=>{resistPage--;renderResistance()};$('resistNext').onclick=()=>{resistPage++;renderResistance()};$('resistExport').onclick=()=>{if(resistData)download('collatz-resistencia.csv','palabra;modulo;residuo;k_min;k_max\n'+resistData.rows.map(r=>[r.word.join(','),r.M,r.r,r.lo,r.hi??''].join(';')).join('\n'),'text/csv;charset=utf-8')};runResistance();
