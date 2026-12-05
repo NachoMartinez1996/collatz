@@ -18,3 +18,5 @@ Versión 1.1: explorador inverso (incluye un árbol finito), refinamiento adapta
 Versión 1.2: nuevo módulo Distancia al cero, clasificación por número de transiciones, histograma, filtro, paginación y CSV. Se conserva el cuaderno anterior. Consultar PLAN-CIERRE.md para el lema de infinitud de los niveles.
 
 Versión 1.3: Laboratorio de exponentes. Construye familias infinitas de distancia exacta fijando un sufijo de exponentes; verifica palabras inversas por aritmética entera. Véase PLAN-CIERRE.md.
+
+Versión 1.4: Descenso por exponentes, clases residuales exactas y umbrales algebraicos para cada prefijo de una palabra directa. Véase PLAN-CIERRE.md.
