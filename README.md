@@ -38,3 +38,5 @@ Versión 2.1: cociente exacto de hermanos, comparación de clases de órbitas y 
 Versión 2.2: catálogo de reescritura aritmética en Cribas → Criba mixta, certificados uniformes, clases pendientes y reducción iterada. No se agregan pestañas. Véase PLAN-CIERRE.md.
 
 Versión 2.3: refinamiento adaptativo, verificador simbólico separado y composición uniforme de certificados en Cribas → Criba mixta. Consultar PLAN-CIERRE.md.
+
+Versión 2.4: traslado de certificados por congruencias lineales y comparación de reutilización frente a búsqueda directa. Integrado en Cribas → Criba mixta. Véase PLAN-CIERRE.md.
