@@ -249,4 +249,12 @@ function runReuse(){
  $('reuseExport').disabled=false;
 }
 form('pullbackForm','pullbackOut',runPullback);form('reuseForm','reuseOut',runReuse);$('reuseExport').onclick=()=>{if(reuseData)download('collatz-traslados.json',JSON.stringify({version:1,total:reuseData.total,certificates:reuseData.reused},(_,v)=>typeof v==='bigint'?v.toString():v,2),'application/json')};$('pullbackDetails').addEventListener('toggle',()=>{if($('pullbackDetails').open&&!$('pullbackOut').textContent.trim()){try{runPullback()}catch(e){$('pullbackOut').textContent=e.message}}});
+let translationData=null;
+function runTranslation(){const parse=s=>s.trim().split(/[\s,;]+/).map(v=>integer(v,1,1000)),w=C.translationRule(parse($('translationFrom').value),parse($('translationTo').value));
+ if(!w.ok){$('translationOut').innerHTML='<p class="hint">'+esc(w.reason)+'</p>';return}
+ const out=metrics(['Módulo',w.M],['Residuo',w.r],['Pendiente','1'],['Reducción constante',w.distance])+'<p class="formula">n = '+w.M+'k + '+w.r+' → n − '+w.distance+'; k ≥ '+w.firstK+'</p>';
+ $('translationOut').innerHTML=out+(w.cert?adaptiveProofHtml(w.cert):'<p class="hint">Válida solo a partir del parámetro indicado; no se certifica toda la clase positiva.</p>');}
+function runTranslationSearch(){translationData=null;$('translationExport').disabled=true;const j=integer($('translationJ').value,2,8),S=integer($('translationS').value,j,22),z=C.translationSearch(j,S);translationData=z;
+ $('translationSearchOut').innerHTML=metrics(['Palabras examinadas',z.words],['Grupos de constantes',z.groups],['Clases con traslación uniforme',z.rules.length],['Módulo',z.M])+table(['Residuo','Palabra directa','Palabra del menor','Restar'],z.rules.slice(0,100).map(w=>[w.r,w.from.join(','),w.to.join(','),w.distance]))+(z.rules.length>100?'<p class="hint">Se muestran las primeras 100; el JSON conserva todos los certificados.</p>':'');$('translationExport').disabled=false;}
+form('translationForm','translationOut',runTranslation);form('translationSearchForm','translationSearchOut',runTranslationSearch);$('translationExport').onclick=()=>{if(translationData)download('collatz-traslaciones.json',JSON.stringify({version:1,...translationData},(_,v)=>typeof v==='bigint'?v.toString():v,2),'application/json')};$('translationDetails').addEventListener('toggle',()=>{if($('translationDetails').open&&!$('translationOut').textContent.trim()){try{runTranslation();runTranslationSearch()}catch(e){$('translationOut').textContent=e.message}}});
 showTab('convert');
