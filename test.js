@@ -8,3 +8,7 @@ for(let m=0n;m<1000n;m++){const ps=C.predecessors(m,20);assert.equal(ps.length,m
 assert.deepEqual(C.predecessors(0n,5).map(p=>p.n),[0n,2n,10n,42n,170n]);for(let n=1n;n<10000n;n++){const {a,end}=C.exactDecrease(n);let m=n;for(let i=0;i<a;i++){assert.equal(4n*C.step(m).next,3n*m);m=C.step(m).next}assert.equal(m,end);assert.notEqual(4n*C.step(m).next,3n*m)}
 for(let d=1;d<=12;d++){const t=C.refine(0,0n,d);assert.equal(t.covered,BigInt(C.scan(d).filter(c=>c.ok).length));assert.equal(t.leaves.reduce((s,l)=>s+(1n<<BigInt(d-l.d)),0n),t.total)}
 const t=C.refine(0,0n,18);console.log('Árbol d=18:',t.nodes.length,t.covered.toString(),t.total.toString(),t.truncated);const inv=C.inverseTree(0n,5,4);for(const r of inv.rows.slice(1))assert.equal(C.step(r.n).next,r.parent);console.log('OK: mapa inverso, bloques de descenso exacto y refinamiento adaptativo.');
+
+// Distancias: contraste independiente, incluyendo límites cortos.
+for(const limit of [1,2,5,10,500]){const max=limit===500?20000:2000;const d=C.distanceLevels(max,limit);for(const r of d.rows){let n=r.n,j=0;while(n!==0n&&j<limit){n=reference(n);j++}assert.equal(r.distance,n===0n?j:null)}assert.equal(d.counts.reduce((s,p)=>s+p[1],0)+d.pending,max+1)}
+console.log('OK: niveles de distancia y límites de exploración.');
