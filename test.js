@@ -92,3 +92,12 @@ assert(exact);assert.equal(exact.A,1728n);assert.equal(exact.B,247n);
 assert.equal(acat.weight,6477n);
 const truncated=C.adaptiveRewrite(12,5,50);assert(truncated.truncated);assert.equal(truncated.weight+truncated.pendingWeight,truncated.total);
 console.log('OK: '+adaptiveChecks+' certificados adaptativos verificados simbólicamente, particiones exactas y '+compositions+' composiciones.');
+
+const target24=C.rewriteCertificate(24n,9n),pulled=C.pullbackWord([1,2,1,1,2],target24);
+assert(pulled.compatible);assert(C.verifyRewrite(pulled.cert));assert.equal(pulled.cert.M,1024n);assert.equal(pulled.cert.r,813n);assert.equal(pulled.cert.A,729n);assert.equal(pulled.cert.B,579n);
+let pullChecks=0;
+const smallPull=C.adaptiveRewrite(4,1,3000);
+for(const word of [[1],[2],[3],[1,1],[1,2],[2,1],[1,1,3],[1,2,1,1,2]])for(const v of smallPull.rules){const p=C.pullbackWord(word,v);for(let k=0n;k<2n*v.M;k++){const hit=(p.A*k+p.B-v.r)%v.M===0n;assert.equal(hit,p.compatible&&(k-p.c)%p.P===0n);pullChecks++}if(p.cert)assert(C.verifyRewrite(p.cert))}
+const reuse=C.reuseCatalog(6,2,2,1,5);assert.equal(reuse.examined,720);assert.equal(reuse.reused.length,240);assert.equal(reuse.extra,0n);assert.equal(reuse.weight,6432n);assert.equal(reuse.directWeight,6477n);
+const covReuse=new Uint8Array(Number(reuse.total));for(const v of [...reuse.base.rules,...reuse.reused,...reuse.pending])for(let i=Number(v.r);i<covReuse.length;i+=Number(v.M))covReuse[i]++;assert(covReuse.every(x=>x===1));for(const v of reuse.reused)assert(C.verifyRewrite(v));
+console.log('OK: '+pullChecks+' congruencias de traslado y '+reuse.reused.length+' certificados reutilizados.');
