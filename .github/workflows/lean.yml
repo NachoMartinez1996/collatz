@@ -13,10 +13,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: lean
-          build: true
-          test: false
-          use-mathlib-cache: false
-          build-args: "--wfail"
+      - name: Install Lean (pinned toolchain)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile foundations
+        working-directory: lean
+        run: |
+          lean --version
+          lake update
+          lake build --wfail
