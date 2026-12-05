@@ -291,5 +291,60 @@ function localClassReduce(n){
  }
  return {rows,minimum:v};
 }
-const api={siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function rewriteCertificate(M,r,maxForward=20,maxBack=8,maxRank=1){
+ if(typeof M!=='bigint'||M<1n||typeof r!=='bigint'||r<0n||r>=M)throw Error('Clase inválida.');
+ const kmin=r===0n?1n:0n,initial=M*kmin+r,root={A:M,B:r,op:'Inicio'},forward=[root];
+ const smaller=(A,B)=>A<=M&&A*kmin+B<initial;
+ const result=(path)=>({M,r,kmin,trace:path,A:path.at(-1).A,B:path.at(-1).B});
+ // Test whole affine class. S is valid even without a known F exponent.
+ const siblings=(A,B)=>{let path=[];while(A%4n===0n&&B%4n===2n){A/=4n;B=(B-2n)/4n;path.push({A,B,op:'S'})}return path};
+ for(let i=0;i<=maxForward;i++){
+  const {A,B}=forward.at(-1);
+  if(i>0&&smaller(A,B))return result(forward.slice());
+  const sib=siblings(A,B);if(sib.length&&smaller(sib.at(-1).A,sib.at(-1).B))return result([...forward,...sib]);
+  // First test the linear least-predecessor route; then alternate branches.
+  const search=rank=>{
+   const queue=[{A,B,tail:[]}],seen=new Set([A+':'+B]);
+   for(let p=0;p<queue.length;p++){
+    const node=queue[p],remaining=maxBack-node.tail.length;
+    if(!remaining||node.A%3n!==0n||node.B%3n===1n)continue;
+    const d=BigInt(remaining),two=2n**d,three=3n**d;
+    if(node.A*two>M*three|| (node.A*kmin+node.B+1n)*two>=(initial+1n)*three)continue;
+    let a=(node.B%3n===0n?4n:2n)*node.A/3n,b=node.B%3n===0n?4n*node.B/3n:(2n*node.B-1n)/3n;
+    for(let h=0;h<=rank;h++,a*=4n,b=4n*b+2n){
+     const key=a+':'+b;if(seen.has(key))continue;seen.add(key);
+     const next={A:a,B:b,op:'G',h},tail=[...node.tail,next];
+     if(smaller(a,b))return result([...forward,...tail]);
+     queue.push({A:a,B:b,tail});
+    }
+   }
+   return null;
+  };
+  if(maxBack>0){const c=search(0)||(maxRank>0?search(maxRank):null);if(c)return c}
+  if(i===maxForward)break;
+  const s=v2(3n*B+2n).a;if(s>=v2(A).a)break;
+  const D=1n<<BigInt(s+1);
+  forward.push({A:3n*A/D,B:(3n*B+2n-(1n<<BigInt(s)))/D,op:'F',a:s+1});
+ }
+ return null;
+}
+function rewriteCatalog(d,b,maxRank=1){
+ if(!Number.isInteger(d)||d<1||d>12||!Number.isInteger(b)||b<0||b>5||!Number.isInteger(maxRank)||maxRank<0||maxRank>2)throw Error('Parámetros inválidos.');
+ const M=(1n<<BigInt(d))*3n**BigInt(b);if(M>30000n)throw Error('Máximo 30.000 clases; reducí los exponentes.');
+ const rules=[],pending=[],byType={direct:0,linear:0,branch:0,sibling:0};
+ for(let r=0n;r<M;r++){
+  const w=rewriteCertificate(M,r,20,8,maxRank);
+  if(!w){pending.push(r);continue}
+  const type=w.trace.some(p=>p.op==='G'&&p.h>0)?'branch':w.trace.some(p=>p.op==='G')?'linear':w.trace.some(p=>p.op==='S')?'sibling':'direct';
+  byType[type]++;rules.push({...w,type});
+ }
+ return {M,rules,pending,byType};
+}
+function rewriteRun(n,catalog,limit=1000){
+ if(typeof n!=='bigint'||n<0n||!Number.isInteger(limit)||limit<1||limit>10000)throw Error('Parámetros inválidos.');
+ const index=new Map(catalog.rules.map(r=>[r.r,r])),rows=[{n}],M=catalog.M;let status=n===0n?'cero':'límite';
+ for(let i=0;i<limit&&n>0n;i++){const r=n%M,w=index.get(r);if(!w){status='sin regla';break}const k=(n-r)/M,next=w.A*k+w.B;if(next<0n||next>=n)throw Error('Regla inválida');rows.push({n:next,r,type:w.type});n=next;if(n===0n)status='cero'}
+ return {rows,status};
+}
+const api={rewriteCertificate,rewriteCatalog,rewriteRun,siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
