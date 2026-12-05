@@ -129,15 +129,16 @@ function decodeParity(code){
 }
 function growthPaths(blocks=12,mode='escape'){
  if(!Number.isInteger(blocks)||blocks<1||blocks>100||!['escape','alternating','thue','zero','one'].includes(mode))throw Error('Parámetros inválidos.');
- let word=[],r=0n,rows=[];
+ let word=[],r=0n,rows=[],stage=1,phase=0;
  for(let i=0;i<blocks;i++){
   const w0=[...word,1,1],w1=[...word,1,2];
   // Compute the residues using the parity code directly; forwardWord limits length to 100.
   const code=w=>'1'+w.map(a=>'0'.repeat(a-1)+'1').join('');
   const f0=decodeParity(code(w0)),f1=decodeParity(code(w1));
-  let b=mode==='escape'?(f0.r===r?1:0):mode==='alternating'?i%2:mode==='thue'?i.toString(2).split('1').length%2===0?1:0:mode==='one'?1:0;
+  let forced=false,b;
+  if(mode==='escape'){if(phase<stage){b=0;phase++}else if(phase===stage){b=1;phase++}else{forced=true;b=f0.r===r?1:0;stage++;phase=0}}else b=mode==='alternating'?i%2:mode==='thue'?(i.toString(2).split('1').length-1)%2:mode==='one'?1:0;
   const f=b?f1:f0;word=b?w1:w0;
-  rows.push({block:i+1,b,S:code(word).length-1,r:f.r,M:f.M,bits:f.bits,increased:f.r>r});
+  rows.push({block:i+1,b,forced,S:code(word).length-1,r:f.r,M:f.M,bits:f.bits,increased:f.r>r});
   r=f.r;
  }
  return {word,rows};
