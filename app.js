@@ -60,3 +60,16 @@ function runFamily(){const tail=parseExponents($('familyTail').value,true),f=C.e
 $('familyOut').innerHTML=metrics(['Distancia exacta',f.j],['Módulo 3^j',f.M],['Período de a₁',f.period])+ '<p class="formula">2^a₁ ≡ '+f.target+' (mod '+f.M+'); a₁ = '+f.first+' + '+f.period+'t, t ≥ 0.</p><p>Todos estos exponentes generan núcleos de distancia exacta '+f.j+'.</p>'+table(['a₁','Núcleo','Palabra'],examples);if(examples[0][2])$('wordValue').value=examples[0][2];}
 function runWord(){const w=C.exponentWord(parseExponents($('wordValue').value));$('wordOut').innerHTML=metrics(['Entero final',w.integral?'Sí':'No'],['Distancia exacta',w.distance??'—'],['Primera etapa inválida',w.bad??'—'])+'<details><summary>Numerador B y denominador 3^j</summary><p style="overflow-wrap:anywhere">'+w.numerator+' / '+w.denominator+'</p></details>'+table(['Nivel inverso','Divisiones a','Impar','Núcleo'],w.rows.map((r,i)=>[i,r.a??'—',r.x,r.n]))+(w.integral&&w.distance!==w.rows.length-1?'<p class="hint">La palabra repite inicialmente el ciclo trivial del 1; la distancia mínima es menor que su longitud.</p>':'');}
 form('familyForm','familyOut',runFamily);form('wordForm','wordOut',runWord);runFamily();runWord();
+
+function runDirect(){const w=parseExponents($('directValue').value),f=C.forwardWord(w),k=f.minK,n0=f.r+f.M*k;
+ const rows=f.trace.map((p,i)=>{const den=1n<<BigInt(p.S);return [i+1,w[i],p.S,p.A,den,p.C,(p.atMin-1n)/2n,p.firstK===null?'Nunca en este prefijo':('k ≥ '+p.firstK),p.universal?'Sí':'No']});
+ const result=f.universal?'Descenso de toda la clase positiva en el prefijo '+f.firstCertified:'No hay certificado universal dentro de la palabra';
+ $('directOut').innerHTML=metrics(['Módulo',f.M],['Residuo',f.r],['Primer núcleo positivo',n0],['Certificado',f.universal?'Sí':'No'])+
+ '<p class="formula" style="overflow-wrap:anywhere">n₀ = '+f.M+'k + '+f.r+', k ≥ '+k+'.</p><p class="'+(f.universal?'down':'hint')+'">'+result+'.</p>'+
+ '<p>xⱼ = (3ʲx₀+Cⱼ)/2^S; hay descenso si (2^S−3ʲ)x₀ &gt; Cⱼ.</p>'+
+ table(['Paso','a','S','3ʲ','2^S','C','Núcleo (primer k)','Descenso exacto','Toda la clase'],rows)+
+ '<p class="hint">Los certificados se refieren a la clase de la palabra completa, incluso cuando el descenso se produce en un prefijo. El cero se excluye de la condición de descenso estricto.</p>';
+}
+form('directForm','directOut',runDirect);
+for(const w of ['1','2','1,2','1,1,2','1,1,3','1,2,2','2,1,2']){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=w;b.onclick=()=>{$('directValue').value=w;runDirect()};$('directPresets').append(b)}
+runDirect();
