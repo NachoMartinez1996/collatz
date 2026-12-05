@@ -16,5 +16,20 @@ function inverseTree(m,depth=3,branch=4,cap=2000){const rows=[{n:m,depth:0,paren
 // Refine only unresolved residue classes; retained leaves partition the selected class.
 function refine(d,r,maxDepth,cap=20000){r=BigInt(r);if(d<0||maxDepth<d||maxDepth>24)throw Error('Profundidad inválida');const queue=[{d,r}],leaves=[],nodes=[];let covered=0n;const unit=l=>1n<<BigInt(maxDepth-l.d);for(let i=0;i<queue.length;i++){const item=queue[i],c=certificate(item.d,item.r),node={...item,...c};nodes.push(node);if(c.ok){leaves.push(node);covered+=unit(node)}else if(item.d<maxDepth&&queue.length+2<=cap){queue.push({d:item.d+1,r:item.r},{d:item.d+1,r:item.r+(1n<<BigInt(item.d))})}else{leaves.push(node)}}const total=1n<<BigInt(maxDepth-d);return {nodes,leaves,covered,total,truncated:leaves.some(l=>!l.ok&&l.d<maxDepth)}}
 function exactDecrease(n){if(n===0n)return {a:0,q:0n,end:0n};const a=Math.floor(v2(n).a/2),q=n/(4n**BigInt(a));return {a,q,end:3n**BigInt(a)*q}}
-const api={v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function distanceLevels(max,limit=500){
+ if(!Number.isInteger(max)||max<0||max>20000||!Number.isInteger(limit)||limit<1||limit>1000)throw Error('Límites inválidos');
+ const known=new Map([[0n,0]]),rows=[],counts=new Map();
+ for(let i=0;i<=max;i++){
+  let n=BigInt(i),path=[],seen=new Set(),distance=null;
+  while(true){
+   if(known.has(n)){const d=known.get(n);if(path.length+d<=limit)distance=path.length+d;break}
+   if(path.length>=limit||seen.has(n))break;
+   seen.add(n);path.push(n);n=step(n).next;
+  }
+  if(distance!==null){for(let j=0;j<path.length;j++)known.set(path[j],distance-j);counts.set(distance,(counts.get(distance)||0)+1)}
+  rows.push({n:BigInt(i),distance});
+ }
+ return {rows,counts:[...counts].sort((a,b)=>a[0]-b[0]),pending:rows.filter(r=>r.distance===null).length};
+}
+const api={distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
