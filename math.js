@@ -346,5 +346,57 @@ function rewriteRun(n,catalog,limit=1000){
  for(let i=0;i<limit&&n>0n;i++){const r=n%M,w=index.get(r);if(!w){status='sin regla';break}const k=(n-r)/M,next=w.A*k+w.B;if(next<0n||next>=n)throw Error('Regla inválida');rows.push({n:next,r,type:w.type});n=next;if(n===0n)status='cero'}
  return {rows,status};
 }
-const api={rewriteCertificate,rewriteCatalog,rewriteRun,siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function verifyRewrite(w){
+ try{
+ const {M,r,kmin,trace}=w;
+ if(typeof M!=='bigint'||M<=0n||typeof r!=='bigint'||r<0n||r>=M||kmin!==(r===0n?1n:0n)||!Array.isArray(trace)||trace.length<2)return false;
+ let A=M,B=r;if(trace[0].A!==A||trace[0].B!==B)return false;
+ for(const p of trace.slice(1)){
+  let a,b;
+  if(p.op==='F'){
+   if(!Number.isInteger(p.a)||p.a<1||p.a>2000)return false;
+   const D=2n**BigInt(p.a),half=D/2n;
+   if(A%D!==0n||(3n*B+2n)%D!==half)return false;
+   a=3n*A/D;b=(3n*B+2n-half)/D;
+  }else if(p.op==='G'){
+   if(A%3n!==0n||B%3n===1n||!Number.isInteger(p.h)||p.h<0||p.h>1000)return false;
+   const factor=2n**BigInt((B%3n===0n?1:0)+2*p.h);
+   a=2n*factor*A/3n;b=(factor*(2n*B+1n)-2n)/3n;
+  }else if(p.op==='S'){
+   if(A%4n!==0n||B%4n!==2n)return false;
+   a=A/4n;b=(B-2n)/4n;
+  }else return false;
+  if(a!==p.A||b!==p.B||a<=0n||a*kmin+b<0n)return false;A=a;B=b;
+ }
+ return A===w.A&&B===w.B&&A<=M&&A*kmin+B<M*kmin+r;
+ }catch{return false}
+}
+function composeRewrite(w,v){
+ if(!verifyRewrite(w)||!verifyRewrite(v)||w.A%v.M!==0n||(w.B-v.r)%v.M!==0n)return null;
+ const u=w.A/v.M,t=(w.B-v.r)/v.M;
+ if(u*w.kmin+t<v.kmin)return null;
+ const trace=[...w.trace,...v.trace.slice(1).map(p=>({...p,A:p.A*u,B:p.A*t+p.B}))],last=trace.at(-1);
+ const c={M:w.M,r:w.r,kmin:w.kmin,A:last.A,B:last.B,trace};
+ return verifyRewrite(c)?c:null;
+}
+function adaptiveRewrite(d=12,b=5,cap=12000,rank=1,mode='balanced'){
+ if(!Number.isInteger(d)||d<1||d>18||!Number.isInteger(b)||b<0||b>8||!Number.isInteger(cap)||cap<1||cap>30000||!Number.isInteger(rank)||rank<0||rank>2||!['balanced','binary','ternary'].includes(mode))throw Error('Límites inválidos.');
+ const total=2n**BigInt(d)*3n**BigInt(b),rules=[],pending=[],queue=[{M:1n,r:0n,d:0,b:0}];let head=0,checked=0,weight=0n,peak=1;
+ while(head<queue.length&&checked<cap){
+  const n=queue[head++];checked++;
+  const w=rewriteCertificate(n.M,n.r,20,8,rank);
+  if(w){if(!verifyRewrite(w))throw Error('Certificado rechazado');rules.push({...w,d:n.d,b:n.b});weight+=total/n.M;continue}
+  if(n.d===d&&n.b===b){pending.push({...n,reason:'profundidad'});continue}
+  let p;
+  if(n.d===d)p=3;else if(n.b===b)p=2;else p=mode==='binary'?2:mode==='ternary'?3:(n.d<2*(n.b+1)?2:3);
+  const M=n.M*BigInt(p);
+  for(let c=0;c<p;c++)queue.push({M,r:n.r+n.M*BigInt(c),d:n.d+(p===2),b:n.b+(p===3)});
+  peak=Math.max(peak,queue.length-head);
+ }
+ for(const n of queue.slice(head))pending.push({...n,reason:'presupuesto'});
+ const pendingWeight=pending.reduce((s,p)=>s+total/p.M,0n);
+ if(weight+pendingWeight!==total)throw Error('Partición incompleta');
+ return {rules,pending,checked,total,weight,pendingWeight,truncated:head<queue.length,peak};
+}
+const api={verifyRewrite,composeRewrite,adaptiveRewrite,rewriteCertificate,rewriteCatalog,rewriteRun,siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
