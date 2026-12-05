@@ -57,3 +57,15 @@ Si F(n)=m, entonces 3n+2=2^s(2m+1), s≥0. Recíprocamente, cada s que hace ente
 - Formalizar la equivalencia de predecesores y lemas de descenso en Lean (compilador no disponible en esta sesión).
 - Investigar ramas inversas sin restricciones de profundidad y saltos de bloques mixtos.
 - Repositorio independiente: todavía no aparece en la conexión GitHub; publicación y pruebas de instalación real pendientes.
+
+## Versión 1.2 · distancia al cero
+
+Repositorio confirmado: NachoMartinez1996/collatz, rama main. No borrar el almacenamiento del cuaderno.
+
+Definición parcial D(n)=min{j≥0:F^j(n)=0}, cuando existe; D(0)=0. Si n>0 y F(n)=m con D(m)=j, entonces D(n)=j+1: el primer paso llega a m y cualquier llegada anterior a cero contradiría la minimalidad de j. Recíprocamente, si D(n)>0 entonces D(F(n))=D(n)-1. No se presupone existencia universal de D.
+
+**Lema de niveles infinitos.** Si m≠1 (mod 3), sus predecesores forman una sucesión infinita a_i con a_(i+1)=4a_i+2. Módulo 3 esto es a_(i+1)≡a_i+2, por lo que cada tres predecesores consecutivos recorren las tres clases: exactamente uno carece de predecesores y los otros dos permiten expandir el árbol. D_1 contiene los predecesores positivos de 0; infinitos de ellos admiten predecesores. Por inducción, para todo j≥1 D_j es infinito y contiene infinitos núcleos con predecesores e infinitos sin ellos. Los niveles son disjuntos por minimalidad. Este lema no establece que su unión sea todo N_0. Demostración algebraica, aún no verificada en Lean.
+
+Herramienta Distancia al cero: escaneo de núcleos iniciales 0..N, N≤20000; límite de hasta 1000 transiciones por órbita, sin limitar los valores intermedios al intervalo inicial. Memorización de distancias ya verificadas, sin aceptar distancias mayores al límite configurado. Filtro por distancia o núcleo, paginación, histograma y CSV. Contraste independiente para 0..20000 con límite 500, y 0..2000 con límites 1,2,5,10: todos coinciden. En el primer intervalo se observaron todas las distancias; máxima 119 transiciones. Estos datos son experimentales.
+
+Pendiente: comprobar ejecución de test.js completo y UI en navegador real, publicación efectiva en Pages y Lean. Próxima investigación: parametrización exacta de los niveles mediante exponentes de divisibilidad y condiciones módulo 3^j.
