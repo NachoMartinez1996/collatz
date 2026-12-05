@@ -20,3 +20,5 @@ Versión 1.2: nuevo módulo Distancia al cero, clasificación por número de tra
 Versión 1.3: Laboratorio de exponentes. Construye familias infinitas de distancia exacta fijando un sufijo de exponentes; verifica palabras inversas por aritmética entera. Véase PLAN-CIERRE.md.
 
 Versión 1.4: Descenso por exponentes, clases residuales exactas y umbrales algebraicos para cada prefijo de una palabra directa. Véase PLAN-CIERRE.md.
+
+Versión 1.5: árbol exacto de resistencia, cota de divisiones por dos, intervalos de parámetros supervivientes, densidad, filtrado y CSV. Los niveles incompletos se descartan. Véase PLAN-CIERRE.md.
