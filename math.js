@@ -89,5 +89,30 @@ function resistantTree(depth,minN=1n,cap=20000){
  }
  return {levels,rows:active,visited,truncated,completed:levels.length};
 }
-const api={resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function binarySuffix(bits){
+ if(typeof bits!=='string'||!/^[01]{1,512}$/.test(bits))throw Error('Ingresá entre 1 y 512 bits, incluidos los ceros iniciales.');
+ const d=bits.length,M=1n<<BigInt(d),r=BigInt('0b'+bits),kmin=r===0n?1n:0n;
+ let A=2n*M,B=2n*r+1n,oddAt=0,word=[],parities=[],rows=[],firstDescent=null;
+ for(let t=0;t<=d;t++){
+  const odd=B%2n===1n;parities.push(odd?'1':'0');
+  if(t>0&&odd){word.push(t-oddAt);oddAt=t}
+  const diff=(A-2n*M)*kmin+B-(2n*r+1n);
+  const universal=t>0&&A<=2n*M&&diff<0n;
+  if(universal&&firstDescent===null)firstDescent=t;
+  rows.push({t,A,B,odd,universal});
+  A=odd?3n*A/2n:A/2n;B=odd?(3n*B+1n)/2n:B/2n;
+ }
+ return {d,M,r,kmin,parity:parities.join(''),word,nextAtLeast:d-oddAt+1,A,B,rows,firstDescent,child0:Number(B%2n),child1:Number((B+A)%2n)};
+}
+function periodicWord(word,repeats=3){
+ if(!Number.isInteger(repeats)||repeats<1||repeats>100)throw Error('Repeticiones entre 1 y 100.');
+ const f=forwardWord(word),p=f.trace.at(-1),D=1n<<BigInt(p.S),den=D-p.A,num=p.C;
+ const bits=p.S*repeats;if(bits>2000)throw Error('La longitud binaria total no puede superar 2000.');
+ const M=1n<<BigInt(bits),mask=M-1n;let inv=1n;
+ for(let b=1;b<bits;b*=2)inv=(inv*(2n-den*inv))&mask;
+ const r=(((num-den)/2n)*inv)&mask;
+ const fixed=num%den===0n?num/den:null;
+ return {A:p.A,C:num,D,den,num,bits,M,r,fixed,positiveCycle:fixed!==null&&fixed>0n};
+}
+const api={binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
