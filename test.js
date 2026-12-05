@@ -101,3 +101,9 @@ for(const word of [[1],[2],[3],[1,1],[1,2],[2,1],[1,1,3],[1,2,1,1,2]])for(const 
 const reuse=C.reuseCatalog(6,2,2,1,5);assert.equal(reuse.examined,720);assert.equal(reuse.reused.length,240);assert.equal(reuse.extra,0n);assert.equal(reuse.weight,6432n);assert.equal(reuse.directWeight,6477n);
 const covReuse=new Uint8Array(Number(reuse.total));for(const v of [...reuse.base.rules,...reuse.reused,...reuse.pending])for(let i=Number(v.r);i<covReuse.length;i+=Number(v.M))covReuse[i]++;assert(covReuse.every(x=>x===1));for(const v of reuse.reused)assert(C.verifyRewrite(v));
 console.log('OK: '+pullChecks+' congruencias de traslado y '+reuse.reused.length+' certificados reutilizados.');
+
+const trans=C.translationRule([1,7],[7,1]);assert(trans.cert);assert.equal(trans.M,256n);assert.equal(trans.r,241n);assert.equal(trans.distance,7n);assert.equal(trans.cert.B,234n);
+let transChecks=0;
+for(let j=2;j<=5;j++)for(let S=j;S<=14;S++){const cat=C.translationSearch(j,S);const seen=new Set();for(const w of cat.rules){assert(C.verifyRewrite(w.cert));assert(!seen.has(w.r));seen.add(w.r);for(const k of [w.kmin,w.kmin+1n,100n]){let n=w.M*k+w.r,q=n-w.distance,a=n,b=q;for(const e of w.from){const s=C.step(a);assert.equal(s.divisions,e);a=s.next}for(const e of w.to){const s=C.step(b);assert.equal(s.divisions,e);b=s.next}assert.equal(a,b);assert(q<n);transChecks++}const cost=C.affineCost(w.M,w.r,w.cert.A,w.cert.B);assert.equal(cost.slopeNum,1n);assert.equal(cost.slopeDen,1n);assert.equal(cost.offsetNum,-w.distance);assert.equal(cost.offsetDen,1n)}}
+for(let a=1;a<=10;a++)for(let b=a+1;b<=18;b++){const z=C.translationRule([a,b+1-a],[b,1]);assert.equal(z.ok,(b-a)%6===0)}
+console.log('OK: '+transChecks+' muestras de traslaciones y clasificación de dos transiciones.');
