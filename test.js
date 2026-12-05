@@ -54,3 +54,7 @@ for(const j of [1,2,3,5,7])for(const b of [0,1,2,3]){
  for(const r of s.rows.filter(r=>r.cert).slice(0,100)){const k=r.cert.oldLo,n=r.M*k+r.r;let v=n;for(let i=0;i<r.cert.i;i++)v=C.step(v).next;for(let h=0;h<r.cert.g;h++)v=C.leastPredecessor(v);assert.equal(v,r.cert.A*k+r.cert.B);assert(v<n||r.cert.oldHi!==null);}
 }
 console.log('OK: '+mixedChecks+' comparaciones de criba mixta.');
+
+let branchChecks=0,branchExtra=0;
+for(let n=1n;n<=2000n;n++){const w=C.branchingWitness(n,0,8);const g=C.minimumWitness(n,0,8);if(g.ok&&w.complete)assert(w.ok);if(w.ok){if(!g.ok)branchExtra++;assert(w.backward.at(-1)<n);for(let j=1;j<w.backward.length;j++)assert.equal(C.step(w.backward[j]).next,w.backward[j-1]);const f=C.witnessFamily(n,w),k=(n-f.r)/f.M;assert(k>=f.lo&&(f.hi===null||k<=f.hi));for(const z of [k,k+1n,f.lo]){if(f.hi!==null&&z>f.hi)continue;let v=f.M*z+f.r;for(const p of f.forward.slice(1)){v=C.step(v).next;assert.equal(v,p.A*z+p.B)}for(let i=1;i<f.backward.length;i++){const p=f.backward[i],q=p.A*z+p.B;assert.equal(C.step(q).next,v);v=q}assert(v<f.M*z+f.r)}}branchChecks++}
+console.log('OK: '+branchChecks+' búsquedas inversas ramificadas; '+branchExtra+' testigos adicionales frente a la rama mínima.');
