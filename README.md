@@ -16,3 +16,5 @@ Consultar [PLAN-CIERRE.md](PLAN-CIERRE.md) para las fórmulas, el estado de los 
 Versión 1.1: explorador inverso (incluye un árbol finito), refinamiento adaptativo de clases modulares y bloques de reducciones exactas del 25%. Se conserva el cuaderno local de la versión 1.0 en el mismo origen. La versión autónoma HTML tiene almacenamiento separado según el navegador; exportar/importar JSON para migrar.
 
 Versión 1.2: nuevo módulo Distancia al cero, clasificación por número de transiciones, histograma, filtro, paginación y CSV. Se conserva el cuaderno anterior. Consultar PLAN-CIERRE.md para el lema de infinitud de los niveles.
+
+Versión 1.3: Laboratorio de exponentes. Construye familias infinitas de distancia exacta fijando un sufijo de exponentes; verifica palabras inversas por aritmética entera. Véase PLAN-CIERRE.md.
