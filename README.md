@@ -41,4 +41,4 @@ Versión 2.3: refinamiento adaptativo, verificador simbólico separado y composi
 
 Versión 2.4: traslado de certificados por congruencias lineales y comparación de reutilización frente a búsqueda directa. Integrado en Cribas → Criba mixta. Véase PLAN-CIERRE.md.
 
-Revisión 2.4.01: coste afín, traslaciones de pendiente uno, búsqueda de certificados y proyecto inicial [Lean](lean/). Versiones siguientes: 2.4.02, 2.4.03… La compilación Lean se registra por separado. Véase PLAN-CIERRE.md.
+Revisión 2.4.01: coste afín, traslaciones de pendiente uno, búsqueda de certificados y proyecto inicial [Lean](lean/). Versiones siguientes: 2.4.02, 2.4.03… [Primera compilación Lean superada](https://github.com/NachoMartinez1996/collatz/actions/runs/47533581472); alcance y límites en `lean/README.md`. Véase PLAN-CIERRE.md.
