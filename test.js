@@ -12,3 +12,6 @@ const t=C.refine(0,0n,18);console.log('Árbol d=18:',t.nodes.length,t.covered.to
 // Distancias: contraste independiente, incluyendo límites cortos.
 for(const limit of [1,2,5,10,500]){const max=limit===500?20000:2000;const d=C.distanceLevels(max,limit);for(const r of d.rows){let n=r.n,j=0;while(n!==0n&&j<limit){n=reference(n);j++}assert.equal(r.distance,n===0n?j:null)}assert.equal(d.counts.reduce((s,p)=>s+p[1],0)+d.pending,max+1)}
 console.log('OK: niveles de distancia y límites de exploración.');
+
+// Parametrización inversa: todos los sufijos de longitud hasta 4 con exponentes 1..5.
+let wordTests=0;function checkTail(tail,depth){const f=C.exponentFamily(tail);for(let t=0n;t<3n;t++){const a=f.first+t*f.period;if(a+BigInt(tail.reduce((s,a)=>s+a,0))>10000n)continue;const w=C.exponentWord([Number(a),...tail]);assert(w.integral);assert.equal(w.distance,f.j);for(let i=1;i<w.rows.length;i++){const r=w.rows[i];assert.equal(C.step(r.n).next,w.rows[i-1].n);assert.equal(C.step(r.n).divisions,r.a)}wordTests++}if(depth>0)for(let a=1;a<=5;a++)checkTail([...tail,a],depth-1)}checkTail([],4);assert.equal(C.exponentWord([2,4]).distance,1);assert.equal(C.exponentWord([1]).integral,false);console.log('OK: '+wordTests+' palabras de exponentes de familias inversas.');
