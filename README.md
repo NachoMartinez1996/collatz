@@ -14,3 +14,5 @@ Crear un repositorio independiente, subir todos los archivos a su raíz y en Set
 Consultar [PLAN-CIERRE.md](PLAN-CIERRE.md) para las fórmulas, el estado de los resultados y la hoja de ruta. No es una demostración de la conjetura.
 
 Versión 1.1: explorador inverso (incluye un árbol finito), refinamiento adaptativo de clases modulares y bloques de reducciones exactas del 25%. Se conserva el cuaderno local de la versión 1.0 en el mismo origen. La versión autónoma HTML tiene almacenamiento separado según el navegador; exportar/importar JSON para migrar.
+
+Versión 1.2: nuevo módulo Distancia al cero, clasificación por número de transiciones, histograma, filtro, paginación y CSV. Se conserva el cuaderno anterior. Consultar PLAN-CIERRE.md para el lema de infinitud de los niveles.
