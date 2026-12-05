@@ -67,5 +67,27 @@ function forwardWord(word){
  });
  return {S,M,r,minK,trace,universal:trace.some(p=>p.universal),firstCertified:trace.findIndex(p=>p.universal)+1};
 }
-const api={forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function resistantTree(depth,minN=1n,cap=20000){
+ if(!Number.isInteger(depth)||depth<1||depth>16||typeof minN!=='bigint'||minN<1n||!Number.isInteger(cap)||cap<1||cap>20000)throw Error('Límites inválidos.');
+ const xmin=2n*minN+1n;let num=1n,den=1n,bound=0;const bounds=[0];
+ for(let j=1;j<=depth;j++){num*=3n*xmin+1n;den*=xmin;while((den<<BigInt(bound+1))<=num)bound++;bounds.push(bound)}
+ let active=[{word:[],S:0,M:1n,r:0n,lo:minN,hi:null}],levels=[],visited=0,truncated=false;
+ for(let j=1;j<=depth;j++){
+  const next=[];let stop=false;
+  for(const parent of active){for(let a=1;a<=bounds[j]-parent.S;a++){
+   if(visited>=cap){stop=true;break}visited++;
+   const word=[...parent.word,a],f=forwardWord(word),lo=minN>f.r?(minN-f.r+f.M-1n)/f.M:0n;
+   let hi=null;for(const p of f.trace)if(p.firstK!==null){const h=p.firstK-1n;if(hi===null||h<hi)hi=h}
+   if(hi!==null&&hi<lo)continue;
+   next.push({word,S:f.S,M:f.M,r:f.r,lo,hi});
+  }if(stop)break}
+  if(stop){truncated=true;break}
+  active=next;
+  const scale=active.reduce((m,r)=>Math.max(m,r.S),0),weight=active.reduce((s,r)=>s+(r.hi===null?1n<<BigInt(scale-r.S):0n),0n);
+  const finiteCount=active.reduce((s,r)=>s+(r.hi===null?0n:r.hi-r.lo+1n),0n);
+  levels.push({j,bound:bounds[j],families:active.length,infinite:active.filter(r=>r.hi===null).length,finiteCount,weight,denominator:1n<<BigInt(scale)});
+ }
+ return {levels,rows:active,visited,truncated,completed:levels.length};
+}
+const api={resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
