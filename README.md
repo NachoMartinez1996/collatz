@@ -40,3 +40,5 @@ Versión 2.2: catálogo de reescritura aritmética en Cribas → Criba mixta, ce
 Versión 2.3: refinamiento adaptativo, verificador simbólico separado y composición uniforme de certificados en Cribas → Criba mixta. Consultar PLAN-CIERRE.md.
 
 Versión 2.4: traslado de certificados por congruencias lineales y comparación de reutilización frente a búsqueda directa. Integrado en Cribas → Criba mixta. Véase PLAN-CIERRE.md.
+
+Revisión 2.4.01: coste afín, traslaciones de pendiente uno, búsqueda de certificados y proyecto inicial [Lean](lean/). Versiones siguientes: 2.4.02, 2.4.03… La compilación Lean se registra por separado. Véase PLAN-CIERRE.md.
