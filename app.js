@@ -92,3 +92,20 @@ function renderResistance(){
  $('resistRows').innerHTML='<p class="hint">'+rows.length+' familias · página '+(resistPage+1)+' de '+Math.max(1,Math.ceil(rows.length/100))+'</p>'+table(['Palabra','Módulo M','Residuo r','k mínimo','k máximo','Primer núcleo'],rows.slice(resistPage*100,resistPage*100+100).map(r=>[r.word.join(','),r.M,r.r,r.lo,r.hi??'Sin límite',r.M*r.lo+r.r]));
 }
 form('resistForm','resistStats',runResistance);$('resistSearch').oninput=()=>{resistPage=0;renderResistance()};$('resistPrev').onclick=()=>{resistPage--;renderResistance()};$('resistNext').onclick=()=>{resistPage++;renderResistance()};$('resistExport').onclick=()=>{if(resistData)download('collatz-resistencia.csv','palabra;modulo;residuo;k_min;k_max\n'+resistData.rows.map(r=>[r.word.join(','),r.M,r.r,r.lo,r.hi??''].join(';')).join('\n'),'text/csv;charset=utf-8')};runResistance();
+
+function runBinary(){
+ const bits=$('binaryValue').value.trim(),b=C.binarySuffix(bits);
+ $('binaryOut').innerHTML=metrics(['Longitud',b.d],['Módulo',b.M],['Residuo',b.r],['Exponentes completos',b.word.length])+ '<p class="formula" style="overflow-wrap:anywhere">n = '+b.M+'k + '+b.r+'; paridades: '+b.parity+'</p>'+
+ '<p>Palabra inicial determinada: '+(b.word.join(', ')||'Todavía ninguna transición entre impares completa')+'. Próximo exponente ≥ '+b.nextAtLeast+'.</p>'+
+ '<p>Anteponer 0 añade paridad '+b.child0+'; anteponer 1 añade paridad '+b.child1+'.</p>'+
+ '<p class="'+(b.firstDescent===null?'hint':'down')+'">'+(b.firstDescent===null?'Sin certificado universal en este sufijo':'Descenso de toda la clase positiva en el paso T número '+b.firstDescent)+'</p>'+
+ '<details><summary>Transformaciones afines exactas</summary>'+table(['Paso T','A','B','Paridad','Descenso universal'],b.rows.map(r=>[r.t,r.A,r.B,r.odd?'Impar':'Par',r.universal?'Sí':'No']))+'</details>';
+ $('binaryAdd0').disabled=$('binaryAdd1').disabled=bits.length>=512;
+}
+form('binaryForm','binaryOut',runBinary);
+form('binaryDecimalForm','binaryOut',()=>{const bits=natural($('binaryDecimal').value).toString(2);if(bits.length>512)throw Error('El número supera los 512 bits.');$('binaryValue').value=bits;runBinary()});
+for(const v of [0,1])$('binaryAdd'+v).onclick=()=>{try{$('binaryValue').value=String(v)+$('binaryValue').value.trim();runBinary()}catch(e){$('binaryOut').textContent=e.message}};
+function runPeriodic(){const w=parseExponents($('periodicValue').value),p=C.periodicWord(w,integer($('periodicCount').value,1,100));const suffix=p.r.toString(2).padStart(p.bits,'0');
+ $('periodicOut').innerHTML=metrics(['Bits determinados',p.bits],['Módulo',p.M],['Residuo',p.r])+ '<p class="formula" style="overflow-wrap:anywhere">x* = '+p.num+' / ('+p.den+')</p><p>Impar fijo entero: '+(p.fixed??'No existe')+'. '+(p.positiveCycle?(p.fixed===1n?'Corresponde al ciclo trivial del 1.':'Punto fijo positivo: verificar la órbita periódica.'):'Esta palabra no puede repetirse indefinidamente en una órbita de impares positivos.')+'</p><details open><summary>Sufijo binario exacto de las repeticiones finitas</summary><p style="overflow-wrap:anywhere;font-family:monospace">'+suffix+'</p></details>';
+}
+form('periodicForm','periodicOut',runPeriodic);runBinary();runPeriodic();
