@@ -263,5 +263,33 @@ function witnessFamily(n,w){
  else if(delta===0n&&c>=0n)hi=lo-1n;
  return {M,r,kmin,lo,hi,forward,backward,universal:lo===kmin&&hi===null};
 }
-const api={branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function siblingCore(n){
+ if(typeof n!=='bigint'||n<0n)throw Error('Núcleo no negativo requerido.');
+ let h=0,v=n;while(v%4n===2n){v=(v-2n)/4n;h++}
+ return {core:v,h};
+}
+function quotientOrbit(n,limit=1000){
+ if(typeof n!=='bigint'||n<0n||!Number.isInteger(limit)||limit<1||limit>10000)throw Error('Límites inválidos.');
+ const start=siblingCore(n),rows=[{n:start.core,raw:n,h:start.h}],seen=new Set([start.core]);
+ let status=start.core===0n?'cero':'límite';
+ for(let i=0;i<limit&&status==='límite';i++){const raw=step(rows.at(-1).n).next,c=siblingCore(raw);rows.push({n:c.core,raw,h:c.h});if(c.core===0n)status='cero';else if(seen.has(c.core))status='repetición';seen.add(c.core)}
+ return {rows,status};
+}
+function compareClasses(n,m,limit=1000){
+ if(typeof n!=='bigint'||typeof m!=='bigint'||n<0n||m<0n||!Number.isInteger(limit)||limit<1||limit>10000)throw Error('Límites inválidos.');
+ const a=quotientOrbit(n,limit),b=quotientOrbit(m,limit),index=new Map();
+ a.rows.forEach((r,i)=>{if(!index.has(r.n))index.set(r.n,i)});
+ let meet=null;for(let j=0;j<b.rows.length;j++){const r=b.rows[j],i=index.get(r.n);if(i!==undefined){meet={n:r.n,i,j};break}}
+ return {a,b,meet,distinct:meet===null&&a.status==='repetición'&&b.status==='repetición'};
+}
+function localClassReduce(n){
+ if(typeof n!=='bigint'||n<0n)throw Error('Núcleo no negativo requerido.');
+ let v=n;const rows=[{n:v,rule:'Inicio'}];while(v>0n){
+  const c=siblingCore(v);if(c.core<v){v=c.core;rows.push({n:v,rule:'Quitar sufijo 10 ('+c.h+')'});continue}
+  if(v%3n===2n){v=(2n*v-1n)/3n;rows.push({n:v,rule:'Menor predecesor'});continue}
+  if(v%2n===0n){v=step(v).next;rows.push({n:v,rule:'Descenso directo'});continue}break;
+ }
+ return {rows,minimum:v};
+}
+const api={siblingCore,quotientOrbit,compareClasses,localClassReduce,branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
