@@ -31,5 +31,24 @@ function distanceLevels(max,limit=500){
  }
  return {rows,counts:[...counts].sort((a,b)=>a[0]-b[0]),pending:rows.filter(r=>r.distance===null).length};
 }
-const api={distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+const powMod=(b,e,m)=>{let r=1n;while(e>0n){if(e%2n)r=r*b%m;b=b*b%m;e/=2n}return r};
+function exponentFamily(tail){
+ if(!Array.isArray(tail)||tail.length>29||tail.some(a=>!Number.isInteger(a)||a<1||a>2000))throw Error('Hasta 29 exponentes entre 1 y 2000.');
+ const j=tail.length+1,M=3n**BigInt(j),inv2=(M+1n)/2n;
+ let target=1n,inv=1n,p=1n;
+ for(const a of tail){inv=inv*powMod(inv2,BigInt(a),M)%M;p*=3n;target=(target+p*inv)%M}
+ let r=0n,period=2n,mod=3n;
+ for(let k=2;k<=j;k++){mod*=3n;let found=false;for(let t=0n;t<3n;t++){const candidate=r+t*period;if(powMod(2n,candidate,mod)===target%mod){r=candidate;found=true;break}}if(!found)throw Error('No se encontró el exponente');period*=3n}
+ const first=r>=4n?r:r+((4n-r+period-1n)/period)*period;
+ return {j,M,target,r,period,first};
+}
+function exponentWord(exponents){
+ if(!Array.isArray(exponents)||exponents.length<1||exponents.length>30||exponents.some(a=>!Number.isInteger(a)||a<1||a>10000)||exponents.reduce((s,a)=>s+a,0)>10000)throw Error('Se requieren 1–30 exponentes positivos con suma máxima 10.000.');
+ let numerator=1n,denominator=1n,x=1n,rows=[{a:null,x,n:0n}],bad=null;
+ for(let i=0;i<exponents.length;i++){const a=exponents[i];numerator=(numerator<<BigInt(a))-denominator;denominator*=3n;if(bad!==null)continue;const v=(x<<BigInt(a))-1n;if(v%3n!==0n){bad=i+1;continue}x=v/3n;rows.push({a,x,n:(x-1n)/2n})}
+ const integral=numerator%denominator===0n;
+ const distance=integral?exponents.length-rows.slice(1).filter(r=>r.x===1n).length:null;
+ return {numerator,denominator,integral,rows,bad,distance};
+}
+const api={exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
