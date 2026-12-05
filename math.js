@@ -218,5 +218,50 @@ function mixedSieve(depth,ternary,cap=30000){
  }
  return {rows,denominator,directWeight,initialWeight,mixedWeight,excluded:rows.filter(r=>!r.ok).length};
 }
-const api={mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function branchingWitness(n,forwardLimit=10,backLimit=8,cap=20000){
+ if(typeof n!=='bigint'||n<1n||!Number.isInteger(forwardLimit)||forwardLimit<0||forwardLimit>100||!Number.isInteger(backLimit)||backLimit<1||backLimit>20||!Number.isInteger(cap)||cap<1||cap>50000)throw Error('Límites inválidos.');
+ let visited=0,forward=[n],word=[],seenForward=new Set([n]);
+ const p2=Array.from({length:backLimit+1},(_,i)=>2n**BigInt(i)),p3=Array.from({length:backLimit+1},(_,i)=>3n**BigInt(i));
+ for(let i=0;i<=forwardLimit;i++){
+  const m=forward.at(-1);
+  if(m<n)return {ok:true,kind:'directo',forward,word,backward:[m],ranks:[],visited,complete:true};
+  const queue=[{v:m,path:[m],ranks:[]}],seen=new Set([m]);
+  for(let t=0;t<queue.length;t++){
+   const node=queue[t],remaining=backLimit-node.ranks.length;
+   if(remaining===0||(node.v+1n)*p2[remaining]>=(n+1n)*p3[remaining])continue;
+   let q=leastPredecessor(node.v);if(q===null)continue;
+   for(let h=0;(q+1n)*p2[remaining-1]<(n+1n)*p3[remaining-1];h++,q=4n*q+2n){
+    if(visited>=cap)return {ok:false,forward,word,visited,complete:false};
+    visited++;
+    if(seen.has(q))continue;
+    const path=[...node.path,q],ranks=[...node.ranks,h];
+    if(q<n)return {ok:true,kind:'inverso',forward,word,backward:path,ranks,visited,complete:true};
+    seen.add(q);queue.push({v:q,path,ranks});
+   }
+  }
+  if(i===forwardLimit)break;
+  const z=step(m);if(seenForward.has(z.next))break;
+  word.push(z.divisions);forward.push(z.next);seenForward.add(z.next);
+ }
+ return {ok:false,forward,word,visited,complete:true};
+}
+function witnessFamily(n,w){
+ if(!w.ok)throw Error('No hay testigo.');
+ const f=w.word.length?forwardWord(w.word):null,S=f?.S??0,depth=w.ranks.length,b=Math.max(0,depth-w.word.length),M=(1n<<BigInt(S))*3n**BigInt(b),r=n%M;
+ const kmin=r===0n?1n:0n,forward=[{A:M,B:r}],backward=[];
+ for(const p of f?.trace??[]){const D=1n<<BigInt(p.S);forward.push({A:p.A*M/D,B:(p.A*(2n*r+1n)+p.C-D)/(2n*D)})}
+ let {A,B}=forward.at(-1);backward.push({A,B});
+ for(const h of w.ranks){
+  if(A%3n!==0n||B%3n===1n)throw Error('Rama no uniforme.');
+  const s=(B%3n===0n?1:0)+2*h,scale=1n<<BigInt(s);
+  A=2n*scale*A/3n;B=(scale*(2n*B+1n)-2n)/3n;backward.push({A,B,h});
+ }
+ const delta=A-M,c=B-r;
+ let lo=kmin,hi=null;
+ if(delta>0n)hi=(-c-1n)>=0n?(-c-1n)/delta:-1n;
+ else if(delta<0n&&c>=0n){const t=c/(-delta)+1n;if(t>lo)lo=t}
+ else if(delta===0n&&c>=0n)hi=lo-1n;
+ return {M,r,kmin,lo,hi,forward,backward,universal:lo===kmin&&hi===null};
+}
+const api={branchingWitness,witnessFamily,mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
