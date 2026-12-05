@@ -198,4 +198,16 @@ case 'minimumlab':runMinWitness();runTernary();break;
 case 'mixedlab':runMixed();break;
 case 'notes':renderNotes();break;
 }}
+function runClassCompare(){
+ const n=natural($('classN').value),m=natural($('classM').value),limit=integer($('classLimit').value,1,10000),q=C.compareClasses(n,m,limit);
+ const title=q.meet?'Misma clase demostrada':q.distinct?'Clases distintas (ciclos disjuntos)':'Sin encuentro observado';
+ let out=metrics(['Resultado',title],['Representante de hermanos de n',q.a.rows[0].n],['Representante de hermanos de m',q.b.rows[0].n]);
+ if(q.meet)out+='<p class="down">Encuentro en el núcleo reducido '+q.meet.n+' después de '+q.meet.i+' y '+q.meet.j+' pasos reducidos. Ambos núcleos tienen el mismo destino respecto del cero.</p>';
+ else out+='<p class="hint">'+(q.distinct?'Los ciclos reducidos cerrados no se encuentran.':'El límite de búsqueda no permite concluir que sean clases distintas.')+'</p>';
+ for(const [label,o] of [['Primer núcleo',q.a],['Segundo núcleo',q.b]])out+='<details><summary>'+label+' · '+o.status+' · '+(o.rows.length-1)+' pasos reducidos</summary>'+table(['Paso','Antes de reducir','Pares 10 retirados','Representante'],o.rows.map((r,i)=>[i,r.raw,r.h,r.n]))+'</details>';
+ $('classOut').innerHTML=out;
+}
+function runLocalClass(){const n=natural($('localClassN').value),q=C.localClassReduce(n);$('localClassOut').innerHTML=metrics(['Núcleo inicial',n],['Resultado local',q.minimum])+table(['Paso','Transformación','Núcleo'],q.rows.map((r,i)=>[i,r.rule,r.n]))+(q.minimum===0n?'<p class="down">Convergencia certificada por equivalencias.</p>':'<p class="hint">No hay más reducciones de este procedimiento. No se afirma minimalidad global.</p>');}
+form('classForm','classOut',runClassCompare);form('localClassForm','localClassOut',runLocalClass);
+$('classDetails').addEventListener('toggle',()=>{if($('classDetails').open&&!$('classOut').textContent.trim()){runClassCompare();runLocalClass()}});
 showTab('convert');
