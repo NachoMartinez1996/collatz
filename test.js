@@ -62,3 +62,15 @@ console.log('OK: '+branchChecks+' búsquedas inversas ramificadas; '+branchExtra
 let quotientChecks=0,shorter=0;
 for(let n=0n;n<=10000n;n++){const c=C.siblingCore(n);assert.equal(C.step(c.core).next,C.step(n).next);assert(c.core%4n!==2n);assert.equal(C.siblingCore(c.core).h,0);assert.equal(n,4n**BigInt(c.h)*c.core+2n*(4n**BigInt(c.h)-1n)/3n);const q=C.quotientOrbit(n,500),o=C.orbit(n,500);assert.equal(q.status,o.status);if(q.rows.length<o.rows.length)shorter++;for(let i=1;i<q.rows.length;i++){const r=q.rows[i];assert.equal(r.raw,C.step(q.rows[i-1].n).next);assert.equal(C.siblingCore(r.raw).core,r.n)}const l=C.localClassReduce(n);for(let i=1;i<l.rows.length;i++){const a=l.rows[i-1].n,b=l.rows[i].n;assert(b<a);assert(C.step(a).next===b||C.step(b).next===a||C.step(a).next===C.step(b).next)}quotientChecks++}
 assert.equal(C.siblingCore(42n).core,0n);assert.equal(C.siblingCore(26n).core,1n);assert(C.compareClasses(7n,13n,500).meet!==null);console.log('OK: '+quotientChecks+' núcleos del cociente; '+shorter+' órbitas con menos pasos registrados.');
+
+let rewriteChecks=0;
+for(const [d,b] of [[4,1],[6,2],[8,3]]){
+ const cat=C.rewriteCatalog(d,b,1);assert.equal(BigInt(cat.rules.length+cat.pending.length),cat.M);
+ assert.equal(new Set([...cat.rules.map(w=>w.r),...cat.pending]).size,Number(cat.M));
+ for(const w of cat.rules){for(const k of [w.kmin,w.kmin+1n,100n]){
+ let v=w.M*k+w.r;const initial=v;
+ for(const p of w.trace.slice(1)){const next=p.A*k+p.B;if(p.op==='F'){const z=C.step(v);assert.equal(z.next,next);assert.equal(z.divisions,p.a)}else if(p.op==='G'){assert.equal(C.predecessors(v,p.h+1).at(-1).n,next);assert.equal(C.step(next).next,v)}else if(p.op==='S'){assert.equal(v,4n*next+2n);assert.equal(C.step(v).next,C.step(next).next)}else throw Error('Operación no reconocida');v=next}
+ assert(v>=0n&&v<initial);rewriteChecks++}}
+ for(let n=1n;n<=500n;n++){const w=C.rewriteRun(n,cat);for(let i=1;i<w.rows.length;i++)assert(w.rows[i].n<w.rows[i-1].n);if(w.status==='cero')assert.equal(w.rows.at(-1).n,0n)}
+}
+console.log('OK: '+rewriteChecks+' certificados de reescritura muestreados.');
