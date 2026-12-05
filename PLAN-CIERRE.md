@@ -69,3 +69,19 @@ Definición parcial D(n)=min{j≥0:F^j(n)=0}, cuando existe; D(0)=0. Si n>0 y F(
 Herramienta Distancia al cero: escaneo de núcleos iniciales 0..N, N≤20000; límite de hasta 1000 transiciones por órbita, sin limitar los valores intermedios al intervalo inicial. Memorización de distancias ya verificadas, sin aceptar distancias mayores al límite configurado. Filtro por distancia o núcleo, paginación, histograma y CSV. Contraste independiente para 0..20000 con límite 500, y 0..2000 con límites 1,2,5,10: todos coinciden. En el primer intervalo se observaron todas las distancias; máxima 119 transiciones. Estos datos son experimentales.
 
 Pendiente: comprobar ejecución de test.js completo y UI en navegador real, publicación efectiva en Pages y Lean. Próxima investigación: parametrización exacta de los niveles mediante exponentes de divisibilidad y condiciones módulo 3^j.
+
+## Versión 1.3 · parametrización de niveles por exponentes
+
+El usuario confirmó que la versión 1.2 se visualiza actualizada en Pages. Se conserva el almacenamiento existente.
+
+Usamos a_i=s_i+1≥1, divisiones totales por 2 entre impares, orden inverso desde x_0=1. x_i=(2^a_i x_(i-1)-1)/3. Definir B_0=1 y B_i=2^a_i B_(i-1)-3^(i-1). Entonces x_i=B_i/3^i. La expansión de B_j es 2^(a_1+...+a_j) menos la suma, para i=1..j, de 3^(i-1)2^(a_(i+1)+...+a_j).
+
+Lema: si 3^j divide B_j, entonces 3^(j-1) divide B_(j-1), por la recurrencia y coprimalidad de 2 y 3. Descendiendo se obtiene integridad de todas las etapas. Partiendo de 1, cada preimagen entera es positiva e impar; como 3x_i+1=2^a_i x_(i-1), la valoración es exactamente a_i. Si a_1≥4, x_1>1 y ninguna etapa posterior puede ser 1, pues la imagen impar de 1 es 1. Por ello D((x_j-1)/2)=j. Si se repite inicialmente a_1=2, descontar las repeticiones triviales para obtener la distancia mínima.
+
+**Teorema de sufijo arbitrario.** Para cualquier j≥1 y cualquier lista fija de exponentes positivos a_2,...,a_j, existe exactamente una clase de a_1 módulo P=2·3^(j-1) que produce integridad final. En efecto, dividiendo B_j≡0 (mod 3^j) por la unidad 2^(a_2+...+a_j), queda 2^a_1 ≡ R=1+sum_{i=2..j} 3^(i-1)·2^(-a_2-...-a_i) (mod 3^j). R≡1 mod 3 y es una unidad. El orden multiplicativo de 2 módulo 3^j es P: el de 4 es 3^(j-1), porque v_3(4^(3^t)-1)=t+1 por inducción usando (1+3^(t+1)u)^3 y 3∤u; además, cualquier exponente de 2 que dé 1 es par. Como P es la cantidad de unidades, las potencias de 2 recorren todas ellas exactamente una vez por período. La clase de a_1 es par. Elegir su menor representante ≥4, A, y a_1=A+Pt (t≥0) produce infinitos núcleos distintos de distancia j. No implica que un núcleo arbitrario posea una representación de longitud finita; eso equivale a Collatz.
+
+Ejemplos: sufijo vacío A=4,P=2,n inicial=2; sufijo (1) A=4,P=6,n=1; (2) A=8,P=6,n=56; (1,2) A=16,P=18,n=9708; (2,1) A=8,P=18,n=37. El generador obtiene el logaritmo discreto por levantamiento de congruencias: empieza con a_1≡0 mod 2 y en cada nuevo módulo 3^k prueba los tres representantes que prolongan la clase previa. No necesita enumerar P exponentes.
+
+Implementación: exponentFamily y exponentWord, módulo Exponentes, comprobación de palabras, ejemplos y límites explícitos (30 etapas, 10.000 divisiones materializadas). Pruebas independientes de 2.343 palabras generadas, con todos los sufijos de longitud 0..4 y exponentes 1..5, tres representantes por clase, verificando cada transición y valoración. Se agregan pruebas al test.js. Pendiente: ejecución completa de test.js, pruebas de interfaz de v1.3 y Lean. El resultado es algebraico, no se afirma novedad bibliográfica.
+
+Siguiente objetivo: caracterizar familias de núcleos por congruencias que garantizan un descenso bajo el valor inicial; estudiar conexión con las palabras de exponentes y el árbol modular.
