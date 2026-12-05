@@ -36,3 +36,21 @@ for(let m=0n;m<10000n;m++){const p=C.leastPredecessor(m);if(m%3n===1n)assert.equ
 let ternaryChecks=0;for(let d=1;d<=8;d++){const M=3**d;for(let r=0;r<M;r++){const c=C.inverseCertificate(d,r);for(const k of [c.kmin,c.kmin+1n,100n]){const initial=c.M*k+c.r;let m=initial;for(const row of c.trace.slice(1)){const old=m;m=C.leastPredecessor(m);assert.equal(m,row.A*k+row.B);assert.equal(C.step(m).next,old)}if(c.ok)assert(m<initial);ternaryChecks++}}}
 let witnessChecks=0;for(let n=1n;n<=2000n;n++){const w=C.minimumWitness(n,20,10);if(w.ok){assert(w.smaller<n);for(let i=1;i<w.forward.length;i++)assert.equal(C.step(w.forward[i-1]).next,w.forward[i]);assert.equal(w.backward[0],w.forward.at(-1));for(let i=1;i<w.backward.length;i++)assert.equal(C.step(w.backward[i]).next,w.backward[i-1]);assert.equal(w.backward.at(-1),w.smaller);witnessChecks++}}
 assert.equal(C.minimumWitness(15n,0,2).smaller,13n);assert.equal(C.minimumWitness(5n,0,1).smaller,3n);console.log('OK: '+ternaryChecks+' clases ternarias muestreadas y '+witnessChecks+' testigos mínimos.');
+
+let mixedChecks=0;
+for(const j of [1,2,3,5,7])for(const b of [0,1,2,3]){
+ const s=C.mixedSieve(j,b);
+ const index=new Map();for(const r of s.rows)index.set(r.word.join(',')+':'+r.r,r);
+ for(let n=1n;n<=1000n;n++){
+  let v=n,word=[],vals=[n],resists=true;
+  for(let i=0;i<j;i++){const p=C.step(v);v=p.next;word.push(p.divisions);vals.push(v);if(v<n)resists=false}
+  let expected=resists;
+  if(expected)for(let i=0;i<=j;i++){let q=vals[i];for(let h=0;h<b+i;h++){q=C.leastPredecessor(q);if(q===null)break;if(q<n)expected=false}}
+  const M=(1n<<BigInt(word.reduce((a,v)=>a+v,0)))*3n**BigInt(b),r=index.get(word.join(',')+':'+n%M);
+  const k=r?(n-r.r)/r.M:0n,actual=!!r&&r.ok&&k>=r.lo&&(r.hi===null||k<=r.hi);
+  assert.equal(actual,expected);mixedChecks++;
+ }
+ assert(s.mixedWeight<=s.initialWeight);assert(s.initialWeight<=s.directWeight);
+ for(const r of s.rows.filter(r=>r.cert).slice(0,100)){const k=r.cert.oldLo,n=r.M*k+r.r;let v=n;for(let i=0;i<r.cert.i;i++)v=C.step(v).next;for(let h=0;h<r.cert.g;h++)v=C.leastPredecessor(v);assert.equal(v,r.cert.A*k+r.cert.B);assert(v<n||r.cert.oldHi!==null);}
+}
+console.log('OK: '+mixedChecks+' comparaciones de criba mixta.');
