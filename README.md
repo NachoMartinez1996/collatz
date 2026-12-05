@@ -36,3 +36,5 @@ Versión 2.0: cinco áreas de investigación, navegación contextual, inicializa
 Versión 2.1: cociente exacto de hermanos, comparación de clases de órbitas y reducciones locales en Explorar → Órbitas. Sin agregar pestañas. Véase PLAN-CIERRE.md.
 
 Versión 2.2: catálogo de reescritura aritmética en Cribas → Criba mixta, certificados uniformes, clases pendientes y reducción iterada. No se agregan pestañas. Véase PLAN-CIERRE.md.
+
+Versión 2.3: refinamiento adaptativo, verificador simbólico separado y composición uniforme de certificados en Cribas → Criba mixta. Consultar PLAN-CIERRE.md.
