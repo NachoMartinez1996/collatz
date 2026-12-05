@@ -179,5 +179,44 @@ function minimumWitness(n,forwardLimit=100,backLimit=30){
  }
  return {ok:false,forward,backward:[],smaller:null};
 }
-const api={leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
+function mixedSieve(depth,ternary,cap=30000){
+ if(!Number.isInteger(depth)||depth<1||depth>9||!Number.isInteger(ternary)||ternary<0||ternary>5||!Number.isInteger(cap)||cap<1||cap>30000)throw Error('Límites: 1–9 pasos directos, 0–5 dígitos ternarios.');
+ const base=resistantTree(depth,1n),Q=3n**BigInt(ternary);
+ if(base.completed!==depth||BigInt(base.rows.length)*Q>BigInt(cap))throw Error('Demasiadas clases; reducí la profundidad o los dígitos ternarios.');
+ const rows=[],scale=base.rows.reduce((m,r)=>Math.max(m,r.S),0),denominator=(1n<<BigInt(scale))*Q;
+ let directWeight=0n,initialWeight=0n,mixedWeight=0n;
+ const ceil=(a,b)=>a<=0n?a/b:(a+b-1n)/b;
+ const floor=(a,b)=>a>=0n?a/b:(a-b+1n)/b;
+ for(const w of base.rows){
+  const f=forwardWord(w.word),unit=1n<<BigInt(scale-w.S),M=w.M*Q;
+  for(let c=0n;c<Q;c++){
+   const r=w.M*c+w.r;
+   const startLo=ceil(w.lo-c,Q)>0n?ceil(w.lo-c,Q):0n,startHi=w.hi===null?null:floor(w.hi-c,Q);
+   if(startHi!==null&&startHi<startLo)continue;
+   let lo=startLo,hi=startHi,initialSurvives=false,cert=null;
+   if(startHi===null)directWeight+=unit;
+   for(let i=0;i<=depth;i++){
+    if(hi!==null&&hi<lo)break;
+    const p=i===0?{A:1n,C:0n,S:0}:f.trace[i-1],D=1n<<BigInt(p.S);
+    let A=p.A*M/D,B=(p.A*(2n*r+1n)+p.C-D)/(2n*D);
+    for(let g=1;g<=ternary+i;g++){
+     if(A%3n!==0n)throw Error('Coeficiente no uniforme');
+     const z=B%3n;if(z===1n)break;
+     A=(z===0n?4n*A:2n*A)/3n;B=(z===0n?4n*B:2n*B-1n)/3n;
+     const delta=A-M,b=B-r,oldLo=lo,oldHi=hi;
+     if(delta>0n){const bound=ceil(-b,delta);if(bound>lo)lo=bound}
+     else if(delta<0n){const bound=floor(b,-delta);if(hi===null||bound<hi)hi=bound}
+     else if(b<0n)hi=lo-1n;
+     if(hi!==null&&hi<lo){cert={i,g,A,B,oldLo,oldHi};break}
+    }
+    if(i===0){initialSurvives=hi===null;if(initialSurvives)initialWeight+=unit}
+   }
+   const ok=hi===null||hi>=lo;
+   if(hi===null)mixedWeight+=unit;
+   rows.push({word:w.word,M,r,startLo,startHi,lo,hi,ok,cert,initialSurvives});
+  }
+ }
+ return {rows,denominator,directWeight,initialWeight,mixedWeight,excluded:rows.filter(r=>!r.ok).length};
+}
+const api={mixedSieve,leastPredecessor,inverseCertificate,minimumWitness,decodeParity,growthPaths,binarySuffix,periodicWord,resistantTree,forwardWord,exponentFamily,exponentWord,distanceLevels,v2,step,orbit,blocks,certificate,scan,predecessors,inverseTree,refine,exactDecrease};if(typeof module!=='undefined')module.exports=api;else root.Collatz=api;
 })(globalThis);
