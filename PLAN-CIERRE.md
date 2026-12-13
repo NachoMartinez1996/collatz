@@ -1,5 +1,14 @@
 # CollatzLab — hoja de ruta de investigación
 
+## Revisión PWA del 13/12/2026 · 2.4.12
+
+- [x] Se conserva la recuperación de borradores de notas y la fusión de respaldos. La invitación se puede copiar con el enlace sin abrir una aplicación externa.
+- [x] Pruebas locales con datos ficticios. Fusión, cancelación, borradores y recarga en navegador. La suite aritmética verificó, entre otras comprobaciones, 707 certificados adaptativos y 2816 congruencias.
+- [x] Guía común v1.1, versión visible, caché y novedades comprobadas. En Chromium se probaron los tres temas, la copia de enlace e invitación, los enlaces de contacto sin envío, teclado y foco del diálogo, reapertura sin red y actualización fallida y pospuesta.
+- [ ] Instalar en Android e iOS y validar orientación, zoom, lector de pantalla, compartir y apertura de canales externos. Probar continuidad de notas en la aplicación instalada. Se mantiene separada la hoja de investigación matemática.
+
+Los resultados corresponden a la rama de trabajo. La revisión no modifica las reglas ni los datos de producción.
+
 ## Versión 1.0 · 5 de diciembre de 2026
 
 Objetivo: laboratorio aritmético personal y ampliable para la conjetura de Collatz. Separar demostraciones, hipótesis y experimentos. No afirmar que la conjetura está resuelta.
