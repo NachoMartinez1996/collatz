@@ -13,6 +13,30 @@ try:
   ctx=browser.new_context(viewport={'width':390,'height':844},accept_downloads=True)
   page=ctx.new_page()
   page.goto(f'http://127.0.0.1:{server.server_port}/')
+  # Controles PWA comunes: pie fijo, menú independiente, foco y ajuste móvil/escritorio.
+  for width in (390, 1000):
+   page.set_viewport_size({'width':width,'height':844})
+   dock=page.locator('#pwa-dock')
+   expect(dock).to_be_visible()
+   assert dock.evaluate('(e)=>getComputedStyle(e).position') == 'fixed'
+   assert dock.evaluate('(e)=>Math.abs(e.getBoundingClientRect().bottom-innerHeight)<2')
+   assert dock.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+   assert dock.evaluate("(e)=>parseFloat(getComputedStyle(document.body).paddingBottom)>=e.getBoundingClientRect().height")
+   expect(dock.locator('#pwa-share-open')).to_be_visible()
+   expect(dock.locator('#pwa-check')).to_be_visible()
+   expect(page.locator('#pwa-settings-menu')).not_to_be_visible()
+   page.click('#pwa-settings-open')
+   expect(page.locator('#pwa-settings-menu')).to_be_visible()
+   expect(page.locator('#pwa-settings-menu [data-appearance-choice=light]')).to_be_visible()
+   expect(page.locator('#pwa-settings-menu #pwa-offline-readiness')).to_be_visible()
+   page.click('#pwa-settings-close')
+   expect(page.locator('#pwa-settings-open')).to_be_focused()
+   page.click('#pwa-share-open')
+   expect(page.locator('#pwa-share-dialog')).to_be_visible()
+   page.click('#pwa-share-close')
+   expect(page.locator('#pwa-share-dialog')).not_to_be_visible()
+  page.set_viewport_size({'width':390,'height':844})
+
   def journal():
    page.locator('#areaNav button[data-area=journal]').click()
    page.locator('#noteTitle').wait_for()
